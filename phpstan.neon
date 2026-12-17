@@ -1,5 +1,7 @@
 parameters:
     level: max
+    # The token cursor moves between two calls of the same method.
+    rememberPossiblyImpureFunctionValues: false
     paths:
         - src
         - tests

@@ -1,7 +1,7 @@
 # Spec 0003 — Parser e AST
 
-- **Status**: rascunho
-- **Aprovada por / data**:
+- **Status**: aprovada
+- **Aprovada por / data**: Rodrigo Borges, 17/12/2026
 
 ## Objetivo
 
@@ -11,7 +11,7 @@ Produzir, a partir dos tokens, a mesma árvore que `ast.parse` do Python 3.15.
 
 Cada etapa é um PR com testes próprios.
 
-1. **Expressões:** nomes, literais, operadores, comparação encadeada, chamadas, atributos, índices, coleções,
+1. **Expressões** (feita em 17/12/2026)**:** nomes, literais, operadores, comparação encadeada, chamadas, atributos, índices, coleções,
    compreensões, `lambda`, ternário, `:=`, `await`, `yield`.
 2. **Instruções simples:** atribuições, anotações, `import` (inclusive `lazy`), `return`, `raise`, `assert`, `del`,
    `global`, `nonlocal`, `type`.
@@ -28,6 +28,8 @@ Cada etapa é um PR com testes próprios.
 - **Contexto:** `Name`, `Attribute`, `Subscript`, `Starred`, `List` e `Tuple` informam `Load`, `Store` ou `Del`.
 - **Constantes:** guardam o valor e o texto original. Inteiro que não cabe em `int` do PHP fica só com o texto.
 - **Palavras contextuais:** `match`, `case`, `type` e `lazy` continuam válidas como nome (`match = 1`, `type(x)`).
+- **Duas diferenças assumidas**, porque resolvê-las exigiria a tabela Unicode completa no pacote:
+  `\N{NOME}` fica como está escrito no valor da string, e nomes não são normalizados (o Python trata `ª` como `a`).
 - **Alvo inválido** (`f() = 1`, `del 1`) é `SyntaxError`.
 - **Erros que o `ast.parse` também não aponta**, como `return` fora de função, não são verificados.
 
@@ -47,6 +49,18 @@ Cada etapa é um PR com testes próprios.
 - [ ] Um arquivo com uma função quebrada entre duas válidas devolve as duas válidas e um erro.
 - [ ] Expressão com 10 mil parênteses aninhados devolve `SyntaxError`, sem derrubar o processo.
 - [ ] Velocidade e memória medidas e registradas. Meta inicial, a confirmar: 30 mil linhas por segundo, com o tokenizer.
+
+## Medições da etapa 1 (17/12/2026, PHP 8.3 sem JIT, em Docker)
+
+| Expressões comparadas | Quantidade | Diferentes | Linhas por segundo |
+|---|---|---|---|
+| Biblioteca padrão do Python 3.15.3 | 94.373 | 0 | 110 mil |
+| Biblioteca padrão do Python 3.14, com os testes | 288.503 | 0 | 89 mil |
+| Corpus local | 38.843 | 0 | 66 mil |
+| Alteradas ao acaso, válidas e inválidas | 60.031 | 0 | – |
+
+Expressões com f-strings ou t-strings ficaram de fora até a etapa 5. Nas alteradas ao acaso, a lib também precisa
+recusar tudo o que o Python recusa.
 
 ## Fora do escopo
 

@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 /** A class is either in the public API of docs/specs/0001 or marked as internal. */
 final class PublicApiTest extends TestCase
 {
-    private const array PUBLIC_API = ['Lexer.php', 'SyntaxError.php', 'Token.php', 'TokenType.php'];
+    private const array PUBLIC_API = ['Lexer.php', 'NodeDumper.php', 'SyntaxError.php', 'Token.php', 'TokenType.php'];
 
     public function testEveryOtherClassIsInternal(): void
     {

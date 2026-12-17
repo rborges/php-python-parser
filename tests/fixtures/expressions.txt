@@ -1,0 +1,49 @@
+...
+[None, True, False, name, 0, 0xFF, 0o17, 0b101, 1_000, 9223372036854775807, 9223372036854775808, 0xFFFFFFFFFFFFFFFFFF]
+[1.5, .5, 1e400, 2j, 1.5e3J, 00]
+'a' "b" r'\d' '''c'''
+u'a' 'b'
+b'\x41\101\n' rb'\x' b"""z"""
+'\u00e9\101\U0001F600\'\d\ud800\777'
+'é' 'ção'
+a + b * c - d / e // f % g @ h
+a << 1 >> 2 & 3 | 4 ^ ~5
+-a ** -b ** c
+(a + b) * c
+a and b and c or not d or e
+a < b <= c == d != e > f >= g
+a in b, c not in d, e is f, g is not h, not i in j
+a if b else c if d else e
+lambda: 0
+lambda a, b=1: a
+lambda a, /, b=2, *c, d, e=3, **f: (a, f)
+lambda a=1, /, *, b, **c,: b
+a.b.c[0](1).d
+f()
+f(a, *b, c=1, *d, **e, g=2,)
+f(x for x in y)
+f(*x for x in y)
+f((x for x in y), 1)
+x[1]
+x[a:b, ::2, :, *c]
+x[a:=1]
+x[1:2:3], x[:], x[1:], x[a,]
+()
+(a,)
+(*a, b)
+[], [a, *b, (c := d)]
+{}, {a: b, **c, 'd': e,}
+{a, *b}
+[x for x in y if a if b for z in x]
+[*a for a in b]
+{x for x in y}
+{*a for a in b}
+{k: v async for k, (v, *w) in z}
+{**a for a in b}
+(*not a for a in b)
+(x for x.y[0], [a, *b], (c) in d)
+(yield)
+(yield from a)
+(yield *a, b)
+await a ** b
+(n := 10)
