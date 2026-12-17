@@ -1,57 +1,57 @@
 # Spec 0002 — Tokenizer
 
-- **Status**: aprovada
-- **Aprovada por / data**: Rodrigo Borges, 17/12/2026
+- **Status**: implemented on 2026-12-17
+- **Approved by / date**: Rodrigo Borges, 2026-12-17
 
-## Objetivo
+## Goal
 
-Transformar o texto em tokens com posição exata, resolvendo num só lugar o que mais quebra a leitura por linha:
-indentação, strings e expressões em várias linhas.
+Turn the text into tokens with exact positions, solving in one place what most often breaks line-by-line reading:
+indentation, strings and expressions over several lines.
 
-## Comportamento
+## Behavior
 
-- Tipos de token conforme `Grammar/Tokens`, mais `COMMENT` e `NL` (quebra de linha sem valor sintático).
-- **Indentação:** pilha de níveis que emite `INDENT` e `DEDENT`. Tab avança até o próximo múltiplo de 8. Mistura
-  ambígua de tab e espaço, ou recuo para um nível inexistente, é erro.
-- **Continuação:** dentro de `()`, `[]` e `{}`, ou depois de `\`, a quebra não encerra a instrução.
-- **Strings:** prefixos `r`, `b`, `u`, `f`, `t` e combinações válidas, sem distinção de maiúsculas; aspas simples e
-  triplas.
-- **f-strings e t-strings:** tokens `START`, `MIDDLE` e `END`, com o conteúdo de `{}` lido como código. Aceita
-  aninhamento, reuso das mesmas aspas, `!r`, `:formato`, `{x=}` e `{{`.
-- **Números:** decimal, `0x`, `0o`, `0b`, ponto flutuante, expoente, imaginário e `_` entre dígitos.
-- **Nomes:** Unicode, conforme a Language Reference. `match`, `case`, `type`, `lazy` e `_` saem como `NAME`; quem
-  decide o papel é o parser.
-- Aceita `\n`, `\r\n` e `\r`.
+- Token types as in `Grammar/Tokens`, plus `COMMENT` and `NL` (a line break with no syntactic value).
+- **Indentation:** a stack of levels that emits `INDENT` and `DEDENT`. A tab advances to the next multiple of 8. An
+  ambiguous mix of tabs and spaces, or a dedent to a level that does not exist, is an error.
+- **Continuation:** inside `()`, `[]` and `{}`, or after `\`, a line break does not end the statement.
+- **Strings:** prefixes `r`, `b`, `u`, `f`, `t` and their valid combinations, case-insensitive; single and triple
+  quotes.
+- **f-strings and t-strings:** `START`, `MIDDLE` and `END` tokens, with the content of `{}` read as code. Accepts
+  nesting, reuse of the same quotes, `!r`, `:format`, `{x=}` and `{{`.
+- **Numbers:** decimal, `0x`, `0o`, `0b`, floating point, exponent, imaginary and `_` between digits.
+- **Names:** Unicode, as in the Language Reference. `match`, `case`, `type`, `lazy` and `_` come out as `NAME`; the
+  parser decides their role.
+- Accepts `\n`, `\r\n` and `\r`.
 
-## Casos de borda
+## Edge cases
 
-| Entrada | Resultado |
+| Input | Result |
 |---|---|
-| Arquivo vazio ou só com comentários | Tokens válidos, sem erro |
-| Última linha sem quebra | `NEWLINE` e os `DEDENT` pendentes são emitidos |
-| String ou parêntese sem fechamento | `SyntaxError` na posição de abertura |
-| `def` ou `#` dentro de string | Parte da string |
-| Comentário na coluna 0 dentro de um bloco | Não encerra o bloco |
-| Byte nulo | `SyntaxError` |
+| Empty file, or only comments | Valid tokens, no error |
+| Last line without a line break | `NEWLINE` and the pending `DEDENT`s are emitted |
+| String or bracket without its end | `SyntaxError` at the opening position |
+| `def` or `#` inside a string | Part of the string |
+| Comment at column 0 inside a block | Does not end the block |
+| Null byte | `SyntaxError` |
 
-## Critérios de aceite
+## Acceptance criteria
 
-- [x] Tokens iguais aos do módulo `tokenize` do Python 3.15 (tipo, texto, início e fim) em todo o corpus da spec 0004,
-      descontadas diferenças de formato listadas e justificadas no teste.
-- [x] Cada linha da tabela de casos de borda tem um teste.
-- [x] O tempo cresce de forma linear: dobrar o arquivo não passa de 2,5 vezes o tempo.
-- [x] Velocidade medida e registrada. Meta inicial, a confirmar: 100 mil linhas por segundo em PHP 8.3 sem JIT.
+- [x] Same tokens as Python 3.15's `tokenize` module (type, text, start and end) on the whole corpus of spec 0004,
+      except for format differences listed and justified in the test.
+- [x] Each row of the edge case table has a test.
+- [x] Time grows linearly: doubling the file takes no more than 2.5 times as long.
+- [x] Speed measured and recorded. Initial target, to be confirmed: 100,000 lines per second on PHP 8.3 without JIT.
 
-## Medições (17/12/2026, PHP 8.3 sem JIT, em Docker)
+## Measurements (2026-12-17, PHP 8.3 without JIT, in Docker)
 
-| Corpus | Arquivos comparados | Diferentes | Linhas por segundo |
+| Corpus | Files compared | Different | Lines per second |
 |---|---|---|---|
-| Biblioteca padrão do Python 3.15.3 | 692 | 0 | 320 mil |
-| Biblioteca padrão do Python 3.14, com os testes | 1.845 | 1 (codificação KOI8-R, fora do escopo) | 255 mil |
-| Corpus local | 1.596 | 0 | 205 mil |
+| Python 3.15.3 standard library | 692 | 0 | 320,000 |
+| Python 3.14 standard library, with its tests | 1,845 | 1 (KOI8-R encoding, out of scope) | 255,000 |
+| Local corpus | 1,596 | 0 | 205,000 |
 
-Nenhuma diferença de formato em relação ao `tokenize` precisou ser aceita.
+No format difference from `tokenize` had to be accepted.
 
-## Fora do escopo
+## Out of scope
 
-Tokenizar a partir de stream e reaproveitar tokens entre edições do arquivo.
+Tokenizing from a stream and reusing tokens between edits of a file.
