@@ -1,26 +1,32 @@
 <?php
 
 /**
- * Compares the expression parser with the trees written by oracle_expressions.py.
+ * Compares the parser with the trees written by oracle_expressions.py or oracle_statements.py.
  *
- * Usage: php tools/compare_expressions.php build/expressions.jsonl [differences to show]
+ * Usage: php tools/compare_trees.php expression|module build/oracle.jsonl [differences to show]
  */
 
 declare(strict_types=1);
 
 use RBorges\PythonParser\Internal\ExpressionParser;
 use RBorges\PythonParser\NodeDumper;
+use RBorges\PythonParser\Parser;
 use RBorges\PythonParser\SyntaxError;
 use RBorges\PythonParser\Tools\TreeComparator;
 
 require __DIR__ . '/../vendor/autoload.php';
 
 /** @var list<string> $argv */
-$oracle = fopen($argv[1] ?? '', 'r');
+$parse = match ($argv[1] ?? '') {
+    'expression' => ExpressionParser::parse(...),
+    'module' => Parser::parse(...),
+    default => exit(1),
+};
+$oracle = fopen($argv[2] ?? '', 'r');
 if ($oracle === false) {
     exit(1);
 }
-$show = (int) ($argv[2] ?? 10);
+$show = (int) ($argv[3] ?? 10);
 
 $compared = $failed = $lines = 0;
 $seconds = 0.0;
@@ -31,7 +37,7 @@ while (($json = fgets($oracle)) !== false) {
     $compared++;
     try {
         $startedAt = hrtime(true);
-        $tree = ExpressionParser::parse($entry['code']);
+        $tree = $parse($entry['code']);
         $seconds += (hrtime(true) - $startedAt) / 1e9;
         $lines += substr_count($entry['code'], "\n");
         $difference = $entry['tree'] === null
@@ -49,7 +55,7 @@ while (($json = fgets($oracle)) !== false) {
 }
 
 printf(
-    "%d expressions compared, %d different; %d node types; %d lines, %s lines/s\n",
+    "%d compared, %d different; %d node types; %d lines, %s lines/s\n",
     $compared,
     $failed,
     count($kinds),

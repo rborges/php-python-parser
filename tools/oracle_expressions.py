@@ -9,11 +9,10 @@ import json
 import os
 import sys
 import tokenize
-import unicodedata
 import warnings
 
 from oracle_tokens import files
-from oracle_trees import dump
+from oracle_trees import dump, has_fstring, has_normalized_name, segment
 
 
 def outermost(tree):
@@ -24,13 +23,6 @@ def outermost(tree):
             yield node
         else:
             pending.extend(ast.iter_child_nodes(node))
-
-
-def segment(node, lines):
-    selected = lines[node.lineno - 1:node.end_lineno]
-    selected[-1] = selected[-1][:node.end_col_offset]
-    selected[0] = selected[0][node.col_offset:]
-    return b"\n".join(selected).decode()
 
 
 def main():
@@ -56,14 +48,10 @@ def main():
                         expression = ast.parse(code, mode="eval").body
                     except SyntaxError:
                         continue
-                    if any(isinstance(item, (ast.JoinedStr, ast.TemplateStr)) for item in ast.walk(expression)):
+                    if has_fstring(expression):
                         strings += 1
                         continue
-                    if not code.isascii() and unicodedata.normalize("NFKC", code) != code and any(
-                        unicodedata.normalize("NFKC", token.string) != token.string
-                        for token in tokenize.generate_tokens(iter(code.splitlines(True)).__next__)
-                        if token.type == tokenize.NAME
-                    ):
+                    if has_normalized_name(code):
                         normalized += 1
                         continue
                     out.write(json.dumps({"code": code, "tree": dump(expression, code.encode().split(b"\n"))}) + "\n")

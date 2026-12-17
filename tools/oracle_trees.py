@@ -2,6 +2,8 @@
 import ast
 import base64
 import math
+import tokenize
+import unicodedata
 
 
 def text(value):
@@ -53,3 +55,25 @@ def dump(node, lines):
     for name in node._attributes:
         result[name] = getattr(node, name)
     return result
+
+
+def segment(node, lines):
+    selected = lines[node.lineno - 1:node.end_lineno]
+    selected[-1] = selected[-1][:node.end_col_offset]
+    selected[0] = selected[0][node.col_offset:]
+    return b"\n".join(selected).decode()
+
+
+def has_fstring(tree):
+    return any(isinstance(item, (ast.JoinedStr, ast.TemplateStr)) for item in ast.walk(tree))
+
+
+def has_normalized_name(code):
+    """Whether Python rewrites a name with NFKC, which the library does not do."""
+    if code.isascii() or unicodedata.normalize("NFKC", code) == code:
+        return False
+    return any(
+        unicodedata.normalize("NFKC", token.string) != token.string
+        for token in tokenize.generate_tokens(iter(code.splitlines(True)).__next__)
+        if token.type == tokenize.NAME
+    )

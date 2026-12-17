@@ -126,10 +126,10 @@ final class ExpressionParser
             $items[] = $item();
         }
 
-        return new Tuple($items, ExprContext::Load, ...$this->span($start));
+        return new Tuple($items, ExprContext::Load, ...$this->tokens->span($start));
     }
 
-    private function starExpression(): Expr
+    public function starExpression(): Expr
     {
         return $this->tokens->is(TokenType::Star) ? $this->starred($this->bitwiseOr(...)) : $this->expression();
     }
@@ -139,7 +139,7 @@ final class ExpressionParser
     {
         $start = $this->tokens->expect(TokenType::Star);
 
-        return new Starred($value(), ExprContext::Load, ...$this->span($start));
+        return new Starred($value(), ExprContext::Load, ...$this->tokens->span($start));
     }
 
     public function expression(): Expr
@@ -153,7 +153,7 @@ final class ExpressionParser
             if ($this->tokens->acceptKeyword('if')) {
                 $test = $this->disjunction();
                 $this->tokens->expectKeyword('else');
-                $expression = new IfExp($test, $expression, $this->expression(), ...$this->span($start));
+                $expression = new IfExp($test, $expression, $this->expression(), ...$this->tokens->span($start));
             }
         }
         $this->depth--;
@@ -165,10 +165,10 @@ final class ExpressionParser
     {
         if ($this->startsAssignmentExpression()) {
             $name = $this->tokens->advance();
-            $target = new Name($name->text, ExprContext::Store, ...$this->span($name));
+            $target = new Name($name->text, ExprContext::Store, ...$this->tokens->span($name));
             $this->tokens->advance();
 
-            return new NamedExpr($target, $this->expression(), ...$this->span($name));
+            return new NamedExpr($target, $this->expression(), ...$this->tokens->span($name));
         }
 
         $expression = $this->expression();
@@ -194,11 +194,11 @@ final class ExpressionParser
         $start = $this->tokens->current;
         $this->tokens->expectKeyword('yield');
         if ($this->tokens->acceptKeyword('from')) {
-            return new YieldFrom($this->expression(), ...$this->span($start));
+            return new YieldFrom($this->expression(), ...$this->tokens->span($start));
         }
         $value = $this->startsExpression() ? $this->starExpressions() : null;
 
-        return new Yield_($value, ...$this->span($start));
+        return new Yield_($value, ...$this->tokens->span($start));
     }
 
     private function disjunction(): Expr
@@ -225,7 +225,7 @@ final class ExpressionParser
             $values[] = $operand();
         }
 
-        return new BoolOp($operator, $values, ...$this->span($start));
+        return new BoolOp($operator, $values, ...$this->tokens->span($start));
     }
 
     private function inversion(): Expr
@@ -239,7 +239,7 @@ final class ExpressionParser
         $operand = $this->inversion();
         $this->depth--;
 
-        return new UnaryOp(UnaryOperator::Not, $operand, ...$this->span($start));
+        return new UnaryOp(UnaryOperator::Not, $operand, ...$this->tokens->span($start));
     }
 
     private function comparison(): Expr
@@ -252,7 +252,7 @@ final class ExpressionParser
             $comparators[] = $this->bitwiseOr();
         }
 
-        return $operators === [] ? $left : new Compare($left, $operators, $comparators, ...$this->span($start));
+        return $operators === [] ? $left : new Compare($left, $operators, $comparators, ...$this->tokens->span($start));
     }
 
     private function comparisonOperator(): ?ComparisonOperator
@@ -294,7 +294,7 @@ final class ExpressionParser
                 return $left;
             }
             $this->tokens->advance();
-            $left = new BinOp($left, $operator, $this->binary($precedence + 1), ...$this->span($start));
+            $left = new BinOp($left, $operator, $this->binary($precedence + 1), ...$this->tokens->span($start));
         }
     }
 
@@ -310,17 +310,17 @@ final class ExpressionParser
         if ($operator !== null) {
             $this->tokens->advance();
 
-            return new UnaryOp($operator, $this->nestedFactor(), ...$this->span($start));
+            return new UnaryOp($operator, $this->nestedFactor(), ...$this->tokens->span($start));
         }
 
         $base = $this->tokens->acceptKeyword('await')
-            ? new Await($this->primary(), ...$this->span($start))
+            ? new Await($this->primary(), ...$this->tokens->span($start))
             : $this->primary();
         if (!$this->tokens->accept(TokenType::DoubleStar)) {
             return $base;
         }
 
-        return new BinOp($base, BinaryOperator::Pow, $this->nestedFactor(), ...$this->span($start));
+        return new BinOp($base, BinaryOperator::Pow, $this->nestedFactor(), ...$this->tokens->span($start));
     }
 
     private function nestedFactor(): Expr
@@ -341,17 +341,17 @@ final class ExpressionParser
                 case TokenType::Dot:
                     $this->tokens->advance();
                     $name = $this->tokens->expectIdentifier()->text;
-                    $primary = new Attribute($primary, $name, ExprContext::Load, ...$this->span($start));
+                    $primary = new Attribute($primary, $name, ExprContext::Load, ...$this->tokens->span($start));
                     break;
                 case TokenType::Lpar:
                     [$arguments, $keywords] = $this->callArguments();
-                    $primary = new Call($primary, $arguments, $keywords, ...$this->span($start));
+                    $primary = new Call($primary, $arguments, $keywords, ...$this->tokens->span($start));
                     break;
                 case TokenType::Lsqb:
                     $this->tokens->advance();
                     $slices = $this->slices();
                     $this->tokens->expect(TokenType::Rsqb);
-                    $primary = new Subscript($primary, $slices, ExprContext::Load, ...$this->span($start));
+                    $primary = new Subscript($primary, $slices, ExprContext::Load, ...$this->tokens->span($start));
                     break;
                 default:
                     return $primary;
@@ -373,12 +373,12 @@ final class ExpressionParser
         while (!$this->tokens->is(TokenType::Rpar)) {
             $start = $this->tokens->current;
             if ($this->tokens->accept(TokenType::DoubleStar)) {
-                $keywords[] = new Keyword(null, $this->expression(), ...$this->span($start));
+                $keywords[] = new Keyword(null, $this->expression(), ...$this->tokens->span($start));
                 $afterDoubleStar = true;
             } elseif ($this->tokens->isIdentifier() && $this->tokens->next()->type === TokenType::Equal) {
                 $this->tokens->advance();
                 $this->tokens->advance();
-                $keywords[] = new Keyword($start->text, $this->expression(), ...$this->span($start));
+                $keywords[] = new Keyword($start->text, $this->expression(), ...$this->tokens->span($start));
             } else {
                 $isStarred = $start->type === TokenType::Star;
                 if ($afterDoubleStar || ($keywords !== [] && !$isStarred)) {
@@ -392,7 +392,7 @@ final class ExpressionParser
                     $generators = $this->generators();
                     $this->tokens->expect(TokenType::Rpar);
 
-                    return [[new GeneratorExp($argument, $generators, ...$this->span($open))], []];
+                    return [[new GeneratorExp($argument, $generators, ...$this->tokens->span($open))], []];
                 }
                 $arguments[] = $argument;
             }
@@ -418,7 +418,7 @@ final class ExpressionParser
             $items[] = $this->slice();
         }
 
-        return new Tuple($items, ExprContext::Load, ...$this->span($start));
+        return new Tuple($items, ExprContext::Load, ...$this->tokens->span($start));
     }
 
     private function slice(): Expr
@@ -441,7 +441,7 @@ final class ExpressionParser
         $upper = $this->sliceBound();
         $step = $this->tokens->accept(TokenType::Colon) ? $this->sliceBound() : null;
 
-        return new Slice($lower, $upper, $step, ...$this->span($start));
+        return new Slice($lower, $upper, $step, ...$this->tokens->span($start));
     }
 
     private function sliceBound(): ?Expr
@@ -511,7 +511,7 @@ final class ExpressionParser
             return $yield;
         }
         if ($this->tokens->accept(TokenType::Rpar)) {
-            return new Tuple([], ExprContext::Load, ...$this->span($start));
+            return new Tuple([], ExprContext::Load, ...$this->tokens->span($start));
         }
 
         $operand = $this->tokens->next();
@@ -520,7 +520,7 @@ final class ExpressionParser
             $generators = $this->generators();
             $this->tokens->expect(TokenType::Rpar);
 
-            return new GeneratorExp($first, $generators, ...$this->span($start));
+            return new GeneratorExp($first, $generators, ...$this->tokens->span($start));
         }
         if ($first instanceof Starred) {
             $this->requireBitwiseOr($first->value, $operand);
@@ -535,7 +535,7 @@ final class ExpressionParser
         }
         $items = $this->remainingItems($first, TokenType::Rpar);
 
-        return new Tuple($items, ExprContext::Load, ...$this->span($start));
+        return new Tuple($items, ExprContext::Load, ...$this->tokens->span($start));
     }
 
     /** After `*` or `**`, a comprehension takes any expression, while a tuple or a dict takes only a `bitwise_or`. */
@@ -557,7 +557,7 @@ final class ExpressionParser
     {
         $start = $this->tokens->expect(TokenType::Lsqb);
         if ($this->tokens->accept(TokenType::Rsqb)) {
-            return new List_([], ExprContext::Load, ...$this->span($start));
+            return new List_([], ExprContext::Load, ...$this->tokens->span($start));
         }
 
         $first = $this->starNamedExpression();
@@ -565,11 +565,11 @@ final class ExpressionParser
             $generators = $this->generators();
             $this->tokens->expect(TokenType::Rsqb);
 
-            return new ListComp($first, $generators, ...$this->span($start));
+            return new ListComp($first, $generators, ...$this->tokens->span($start));
         }
         $items = $this->remainingItems($first, TokenType::Rsqb);
 
-        return new List_($items, ExprContext::Load, ...$this->span($start));
+        return new List_($items, ExprContext::Load, ...$this->tokens->span($start));
     }
 
     /** A dict, a set or a comprehension of either. */
@@ -577,7 +577,7 @@ final class ExpressionParser
     {
         $start = $this->tokens->expect(TokenType::LBrace);
         if ($this->tokens->accept(TokenType::RBrace)) {
-            return new Dict([], [], ...$this->span($start));
+            return new Dict([], [], ...$this->tokens->span($start));
         }
         if ($this->tokens->is(TokenType::DoubleStar)) {
             return $this->dictFromUnpacking($start);
@@ -591,7 +591,7 @@ final class ExpressionParser
                 $generators = $this->generators();
                 $this->tokens->expect(TokenType::RBrace);
 
-                return new DictComp($first, $value, $generators, ...$this->span($start));
+                return new DictComp($first, $value, $generators, ...$this->tokens->span($start));
             }
 
             return $this->dict($start, [$first], [$value]);
@@ -601,11 +601,11 @@ final class ExpressionParser
             $generators = $this->generators();
             $this->tokens->expect(TokenType::RBrace);
 
-            return new SetComp($first, $generators, ...$this->span($start));
+            return new SetComp($first, $generators, ...$this->tokens->span($start));
         }
         $items = $this->remainingItems($first, TokenType::RBrace);
 
-        return new Set($items, ...$this->span($start));
+        return new Set($items, ...$this->tokens->span($start));
     }
 
     private function dictFromUnpacking(Token $start): Expr
@@ -621,7 +621,7 @@ final class ExpressionParser
         $generators = $this->generators();
         $this->tokens->expect(TokenType::RBrace);
 
-        return new DictComp($mapping, null, $generators, ...$this->span($start));
+        return new DictComp($mapping, null, $generators, ...$this->tokens->span($start));
     }
 
     /**
@@ -642,7 +642,7 @@ final class ExpressionParser
         }
         $this->tokens->expect(TokenType::RBrace);
 
-        return new Dict($keys, $values, ...$this->span($start));
+        return new Dict($keys, $values, ...$this->tokens->span($start));
     }
 
     /** @return non-empty-list<Expr> */
@@ -697,7 +697,7 @@ final class ExpressionParser
             $targets[] = $this->starTarget();
         }
 
-        return new Tuple($targets, ExprContext::Store, ...$this->span($start));
+        return new Tuple($targets, ExprContext::Store, ...$this->tokens->span($start));
     }
 
     private function starTarget(): Expr
@@ -731,7 +731,7 @@ final class ExpressionParser
         $parameters = $this->parameters(TokenType::Colon);
         $this->tokens->expect(TokenType::Colon);
 
-        return new Lambda($parameters, $this->expression(), ...$this->span($start));
+        return new Lambda($parameters, $this->expression(), ...$this->tokens->span($start));
     }
 
     /** Parameters up to the closing token, which is not consumed. */
@@ -790,11 +790,11 @@ final class ExpressionParser
     {
         $name = $this->tokens->expectIdentifier();
 
-        return new Arg($name->text, null, null, ...$this->span($name));
+        return new Arg($name->text, null, null, ...$this->tokens->span($name));
     }
 
     /** False at a token that can only close or continue what came before, such as `)`, `=` or a line break. */
-    private function startsExpression(): bool
+    public function startsExpression(): bool
     {
         return match ($this->tokens->current->type) {
             TokenType::Number, TokenType::String, TokenType::Ellipsis, TokenType::FStringStart, TokenType::TStringStart,
@@ -804,14 +804,6 @@ final class ExpressionParser
                 || in_array($this->tokens->current->text, ['None', 'True', 'False', 'not', 'lambda', 'await'], true),
             default => false,
         };
-    }
-
-    /** @return array{int, int, int, int} From the first token to the last one consumed. */
-    private function span(Token $start): array
-    {
-        $end = $this->tokens->previous;
-
-        return [$start->line, $start->column, $end->endLine, $end->endColumn];
     }
 
     private function enter(): void

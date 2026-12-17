@@ -13,7 +13,7 @@ Cada etapa é um PR com testes próprios.
 
 1. **Expressões** (feita em 17/12/2026)**:** nomes, literais, operadores, comparação encadeada, chamadas, atributos, índices, coleções,
    compreensões, `lambda`, ternário, `:=`, `await`, `yield`.
-2. **Instruções simples:** atribuições, anotações, `import` (inclusive `lazy`), `return`, `raise`, `assert`, `del`,
+2. **Instruções simples** (feita em 17/12/2026)**:** atribuições, anotações, `import` (inclusive `lazy`), `return`, `raise`, `assert`, `del`,
    `global`, `nonlocal`, `type`.
 3. **Blocos:** `def`, `class`, decorators, parâmetros (`/`, `*`, `**`), parâmetros de tipo, `if`, `for`, `while`,
    `with`, `try`, `except*` e as formas `async`.
@@ -30,6 +30,9 @@ Cada etapa é um PR com testes próprios.
 - **Palavras contextuais:** `match`, `case`, `type` e `lazy` continuam válidas como nome (`match = 1`, `type(x)`).
 - **Duas diferenças assumidas**, porque resolvê-las exigiria a tabela Unicode completa no pacote:
   `\N{NOME}` fica como está escrito no valor da string, e nomes não são normalizados (o Python trata `ª` como `a`).
+- **Nome diferente do ASDL:** a instrução `Expr` é a classe `ExprStmt`, porque `Expr` é a base das expressões.
+  `kind()` e o `NodeDumper` continuam devolvendo `Expr`.
+- **`from __future__ import barry_as_FLUFL`** (brincadeira do CPython que troca `!=` por `<>`) não muda a sintaxe.
 - **Alvo inválido** (`f() = 1`, `del 1`) é `SyntaxError`.
 - **Erros que o `ast.parse` também não aponta**, como `return` fora de função, não são verificados.
 
@@ -61,6 +64,17 @@ Cada etapa é um PR com testes próprios.
 
 Expressões com f-strings ou t-strings ficaram de fora até a etapa 5. Nas alteradas ao acaso, a lib também precisa
 recusar tudo o que o Python recusa.
+
+## Medições da etapa 2 (17/12/2026, mesmas condições)
+
+| Instruções simples comparadas | Quantidade | Diferentes | Linhas por segundo |
+|---|---|---|---|
+| Biblioteca padrão do Python 3.15.3 | 74.637 | 0 | 67 mil |
+| Biblioteca padrão do Python 3.14, com os testes | 252.779 | 0 | 51 mil |
+| Corpus local | 31.125 | 0 | 36 mil |
+| Alteradas ao acaso (98.612 válidas e 181.336 inválidas) | 279.948 | 0 | – |
+
+Cada instrução foi lida sozinha, como um arquivo. Arquivos inteiros entram na comparação a partir da etapa 3.
 
 ## Fora do escopo
 

@@ -113,6 +113,13 @@ final class TokenStream
         return $this->current->type === TokenType::Name && !isset(self::KEYWORDS[$this->current->text]);
     }
 
+    public function nextIsIdentifier(): bool
+    {
+        $next = $this->next();
+
+        return $next->type === TokenType::Name && !isset(self::KEYWORDS[$next->text]);
+    }
+
     public function expectIdentifier(): Token
     {
         if (!$this->isIdentifier()) {
@@ -120,6 +127,12 @@ final class TokenStream
         }
 
         return $this->advance();
+    }
+
+    /** @return array{int, int, int, int} From the given token to the last one consumed. */
+    public function span(Token $start): array
+    {
+        return [$start->line, $start->column, $this->previous->endLine, $this->previous->endColumn];
     }
 
     public function fail(string $reason = 'invalid syntax', ?Token $at = null): never

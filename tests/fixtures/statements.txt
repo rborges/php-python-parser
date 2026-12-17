@@ -1,0 +1,259 @@
+
+---
+# only a comment
+---
+a
+---
+a; b;
+---
+a; b; c
+---
+(a)
+---
+*a
+---
+*a, b
+---
+yield
+---
+yield a, *b
+---
+await x
+---
+a = 1
+---
+a = b = c
+---
+a, b = c, d
+---
+a, = b
+---
+*a, b = c
+---
+*a = b
+---
+(a) = 1
+---
+(a, b) = c
+---
+((a, b), [c, *d]) = e
+---
+[] = a
+---
+() = a
+---
+[a, b] = c
+---
+a.b = c[d] = e().f = g
+---
+a = yield
+---
+a = yield b, c
+---
+a = b = yield from c
+---
+a = *b, c
+---
+x = y if z else w
+---
+a: int
+---
+a: int = 1
+---
+(a): int = 1
+---
+((a)): int
+---
+a.b: int
+---
+(a.b): int = c
+---
+a[0]: int = *b, c
+---
+a: int = yield
+---
+(a()).b: int
+---
+(a, b)[0]: int
+---
+a += 1
+---
+(a) -= b, c
+---
+a.b *= yield
+---
+a[0] @= 1
+---
+a /= 1; a %= 1; a &= 1; a |= 1; a ^= 1
+---
+a <<= 1; a >>= 1; a **= 1; a //= 1
+---
+import a
+---
+import a.b.c as d, e
+---
+lazy import a, b.c as d
+---
+from a import b
+---
+from a.b import c as d, e
+---
+from a import *
+---
+from . import a
+---
+from .. import a
+---
+from ... import a
+---
+from .... import a
+---
+from ...a.b import c
+---
+from . . a import b
+---
+from a import (b, c as d)
+---
+from a import (
+    b,  # comment
+    c,
+)
+---
+lazy from a import b
+---
+lazy from . import b
+---
+lazy from .__future__ import b
+---
+from .lazy import a
+---
+from __future__ import annotations
+---
+lazy = 1
+---
+lazy
+---
+lazy.a = lazy(b)
+---
+lazy: int
+---
+lazy; a
+---
+import lazy
+---
+type = 1
+---
+type(a)
+---
+type: int
+---
+type in a
+---
+type not in a
+---
+type[a] = b
+---
+type.a
+---
+match = case = type
+---
+match(a)
+---
+case[0]
+---
+_ = 1
+---
+type A = int
+---
+type A[T] = list[T]
+---
+type A[T: int, *Ts, **P] = B
+---
+type A[T: (int, str) = int, *Ts = *B, **P = [int],] = C
+---
+type A[*Ts = B] = C
+---
+type type = type
+---
+type match = lazy
+---
+type A = lambda: b
+---
+return
+---
+return a
+---
+return a, *b
+---
+return (a)
+---
+return (yield)
+---
+raise
+---
+raise a
+---
+raise a from b
+---
+raise a from None
+---
+assert a
+---
+assert a, b
+---
+assert (a, b)
+---
+del a
+---
+del a,
+---
+del a, b.c, d[0]
+---
+del (a)
+---
+del (a, b), [c, (d)]
+---
+del ()
+---
+del []
+---
+del (a).b
+---
+del a().b
+---
+global a
+---
+global a, b
+---
+nonlocal a, b
+---
+pass
+---
+break
+---
+continue
+---
+pass; break; continue
+---
+a = (
+    b +
+    c
+)
+---
+a = b \
+    + c
+---
+'doc'
+
+import a
+
+
+b = '''x
+y'''; c = 1
+d
+---
+ação = 'é'; b
+---
+a = 1 # comment
+# other
+b

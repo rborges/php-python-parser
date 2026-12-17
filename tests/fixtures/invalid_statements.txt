@@ -1,0 +1,287 @@
+;
+---
+a;;b
+---
+a b
+---
+a = 
+---
+= a
+---
+a = b += 1
+---
+a += b += 1
+---
+a += b = 1
+---
+a, b += 1
+---
+(a, b) += 1
+---
+[a] += 1
+---
+*a += 1
+---
+a() += 1
+---
+1 += a
+---
+a() = 1
+---
+1 = a
+---
+a + b = 1
+---
+None = 1
+---
+True = 1
+---
+'a' = 1
+---
+(a for b in c) = 1
+---
+a if b else c = 1
+---
+lambda: a = 1
+---
+a, b() = 1
+---
+[a, 1] = b
+---
+(a := 1) = 2
+---
+a := 1
+---
+a = b := 1
+---
+-a = 1
+---
+await a = 1
+---
+a < b = 1
+---
+... = 1
+---
+{} = 1
+---
+{a} = 1
+---
+yield = 1
+---
+a = yield = 1
+---
+(yield) = 1
+---
+a, b: int
+---
+(a, b): int
+---
+[a]: int
+---
+*a: int
+---
+a(): int
+---
+1: int
+---
+a: int, b
+---
+a: *b
+---
+a: int: int
+---
+a: int = b = c
+---
+a:
+---
+(a).b: int
+---
+((a.b))[0].c(): int
+---
+((a.b))[0].c: int
+---
+import
+---
+import a,
+---
+import a as
+---
+import a.b.
+---
+import .a
+---
+import a as b.c
+---
+import (a)
+---
+import *
+---
+import a from b
+---
+import a as 1
+---
+import if
+---
+from a import
+---
+from a import b,
+---
+from a import ()
+---
+from a import (b
+---
+from a import (*)
+---
+from a import *, b
+---
+from a import b.c
+---
+from import a
+---
+from a
+---
+from a. import b
+---
+from .a. import b
+---
+from a import (,)
+---
+from a import (b,,)
+---
+from a import b as c.d
+---
+from a lazy import b
+---
+lazy from __future__ import a
+---
+lazy import
+---
+lazy a
+---
+lazy lazy import a
+---
+lazy type A = int
+---
+type A
+---
+type A =
+---
+type A[] = b
+---
+type A[T = int
+---
+type A[T]
+---
+type A[*T: int] = b
+---
+type A[**P: int] = b
+---
+type A[T, , U] = b
+---
+type A[1] = b
+---
+type A.b = c
+---
+type if = a
+---
+type A = b, c
+---
+type A = b = c
+---
+type A[T = *a] = b
+---
+type A[**P = *a] = b
+---
+return =
+---
+return yield
+---
+return a = b
+---
+raise a, b
+---
+raise from a
+---
+raise a from
+---
+raise *a
+---
+assert
+---
+assert a,
+---
+assert a, b, c
+---
+assert *a
+---
+assert a = b
+---
+del
+---
+del *a
+---
+del (*a, b)
+---
+del a()
+---
+del 1
+---
+del a + b
+---
+del (a, 1)
+---
+del a b
+---
+del ,
+---
+del a = b
+---
+del (a for b in c)
+---
+del a if b else c
+---
+del None
+---
+global
+---
+global a,
+---
+global a.b
+---
+global 1
+---
+global a = 1
+---
+nonlocal
+---
+nonlocal (a)
+---
+pass a
+---
+break 1
+---
+pass()
+---
+continue = 1
+---
+  a
+---
+a
+  b
+---
+print a
+---
+a
+b = 1
+c() = 2
+d
+---
+a = (
+    b,
+    c
+
+d e
+---
+import a
+from b import
+c
