@@ -1,0 +1,53 @@
+# Spec 0003 — Parser e AST
+
+- **Status**: rascunho
+- **Aprovada por / data**:
+
+## Objetivo
+
+Produzir, a partir dos tokens, a mesma árvore que `ast.parse` do Python 3.15.
+
+## Entregas, na ordem
+
+Cada etapa é um PR com testes próprios.
+
+1. **Expressões:** nomes, literais, operadores, comparação encadeada, chamadas, atributos, índices, coleções,
+   compreensões, `lambda`, ternário, `:=`, `await`, `yield`.
+2. **Instruções simples:** atribuições, anotações, `import` (inclusive `lazy`), `return`, `raise`, `assert`, `del`,
+   `global`, `nonlocal`, `type`.
+3. **Blocos:** `def`, `class`, decorators, parâmetros (`/`, `*`, `**`), parâmetros de tipo, `if`, `for`, `while`,
+   `with`, `try`, `except*` e as formas `async`.
+4. **`match`** e todos os padrões.
+5. **f-strings e t-strings** como nós, com concatenação implícita.
+6. **Modo tolerante.**
+
+## Regras
+
+- **Nós:** todos os tipos alcançáveis por `Module` no `Python.asdl`. `Interactive`, `Expression` e `FunctionType` ficam
+  de fora, por pertencerem a outros modos do `ast.parse`.
+- **Contexto:** `Name`, `Attribute`, `Subscript`, `Starred`, `List` e `Tuple` informam `Load`, `Store` ou `Del`.
+- **Constantes:** guardam o valor e o texto original. Inteiro que não cabe em `int` do PHP fica só com o texto.
+- **Palavras contextuais:** `match`, `case`, `type` e `lazy` continuam válidas como nome (`match = 1`, `type(x)`).
+- **Alvo inválido** (`f() = 1`, `del 1`) é `SyntaxError`.
+- **Erros que o `ast.parse` também não aponta**, como `return` fora de função, não são verificados.
+
+## Modo tolerante
+
+- Com erro numa instrução, registra o erro, pula até a próxima instrução do mesmo bloco e continua.
+- Erro no cabeçalho de um bloco descarta o bloco inteiro.
+- Erro do tokenizer (string sem fim) encerra a leitura e mantém o que veio antes.
+- Nunca inventa nó para completar código quebrado.
+- Em código válido, a árvore é idêntica à de `parse`.
+
+## Critérios de aceite
+
+- [ ] Árvore e posições idênticas às do gabarito em 100% dos arquivos do corpus que o Python 3.15 aceita.
+- [ ] Todo tipo de nó da regra "Nós" aparece em ao menos uma fixture versionada.
+- [ ] Todo exemplo da lista de código inválido é recusado por `parse`, com a linha correta.
+- [ ] Um arquivo com uma função quebrada entre duas válidas devolve as duas válidas e um erro.
+- [ ] Expressão com 10 mil parênteses aninhados devolve `SyntaxError`, sem derrubar o processo.
+- [ ] Velocidade e memória medidas e registradas. Meta inicial, a confirmar: 30 mil linhas por segundo, com o tokenizer.
+
+## Fora do escopo
+
+Mensagens de erro idênticas às do CPython, tabela de símbolos e análise de escopo.
