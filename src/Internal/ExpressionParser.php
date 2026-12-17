@@ -81,11 +81,8 @@ final class ExpressionParser
 
     private int $depth = 0;
 
-    private readonly StringParser $strings;
-
     public function __construct(private readonly TokenStream $tokens)
     {
-        $this->strings = new StringParser($tokens, $this);
     }
 
     /**
@@ -524,7 +521,8 @@ final class ExpressionParser
 
     public function strings(): Expr
     {
-        return $this->strings->strings();
+        // Kept in a property, it would form a cycle that holds the tokens in memory after the parsing.
+        return (new StringParser($this->tokens, $this))->strings();
     }
 
     /** A tuple, a generator or an expression in parentheses. */

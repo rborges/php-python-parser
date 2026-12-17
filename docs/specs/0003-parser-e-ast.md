@@ -120,6 +120,8 @@ Ficaram de fora 3 arquivos com nome normalizado (NFKC) e 5 em codificação que 
 | Código alterado ao acaso: aponta erro só quando o Python recusa, sem travar | 143.716 | 0 |
 | Arquivo com uma instrução quebrada: um erro e o resto da árvore igual | 3.134 | 0 |
 
+Memória no maior código da biblioteca padrão (`_pydecimal.py`, 6.515 linhas): pico de 11 MB, com 6 MB na árvore.
+
 ## Fora do escopo
 
 Mensagens de erro idênticas às do CPython, tabela de símbolos e análise de escopo.
