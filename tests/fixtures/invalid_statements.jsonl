@@ -261,3 +261,78 @@
 {"code": "lambda a: b: c", "line": 1}
 {"code": "lambda a: int: b", "line": 1}
 {"code": "pass\nif a:\n    b\n    c() = 1\nd", "line": 4}
+{"code": "match x:\n    case *a:\n        pass", "line": 2}
+{"code": "match x:\n    case *_:\n        pass", "line": 2}
+{"code": "match x:\n    case (*a):\n        pass", "line": 2}
+{"code": "match x:\n    case a b:\n        pass", "line": 2}
+{"code": "match x:\n    case 1 + 2:\n        pass", "line": 2}
+{"code": "match x:\n    case 1j + 2j:\n        pass", "line": 2}
+{"code": "match x:\n    case 1 + a:\n        pass", "line": 2}
+{"code": "match x:\n    case -a:\n        pass", "line": 2}
+{"code": "match x:\n    case 1 - -2j:\n        pass", "line": 2}
+{"code": "match x:\n    case not a:\n        pass", "line": 2}
+{"code": "match x:\n    case a + b:\n        pass", "line": 2}
+{"code": "match x:\n    case a()():\n        pass", "line": 2}
+{"code": "match x:\n    case _.a:\n        pass", "line": 2}
+{"code": "match x:\n    case _():\n        pass", "line": 2}
+{"code": "match x:\n    case a as _:\n        pass", "line": 2}
+{"code": "match x:\n    case a as b.c:\n        pass", "line": 2}
+{"code": "match x:\n    case a as b():\n        pass", "line": 2}
+{"code": "match x:\n    case a as (b):\n        pass", "line": 2}
+{"code": "match x:\n    case a as b as c:\n        pass", "line": 2}
+{"code": "match x:\n    case a |:\n        pass", "line": 2}
+{"code": "match x:\n    case | a:\n        pass", "line": 2}
+{"code": "match x:\n    case [a:\n        pass", "line": 2}
+{"code": "match x:\n    case (a, b:\n        pass", "line": 2}
+{"code": "match x:\n    case {a: b}:\n        pass", "line": 2}
+{"code": "match x:\n    case {f(): a}:\n        pass", "line": 2}
+{"code": "match x:\n    case {**a, 'b': c}:\n        pass", "line": 2}
+{"code": "match x:\n    case {**_}:\n        pass", "line": 2}
+{"code": "match x:\n    case {**a.b}:\n        pass", "line": 2}
+{"code": "match x:\n    case {'a'}:\n        pass", "line": 2}
+{"code": "match x:\n    case {'a': *b}:\n        pass", "line": 2}
+{"code": "match x:\n    case {*a}:\n        pass", "line": 2}
+{"code": "match x:\n    case A(b=1, c):\n        pass", "line": 2}
+{"code": "match x:\n    case A(,):\n        pass", "line": 2}
+{"code": "match x:\n    case A(b,,c):\n        pass", "line": 2}
+{"code": "match x:\n    case A(*b):\n        pass", "line": 2}
+{"code": "match x:\n    case A(**b):\n        pass", "line": 2}
+{"code": "match x:\n    case A(b.c=d):\n        pass", "line": 2}
+{"code": "match x:\n    case a[0]:\n        pass", "line": 2}
+{"code": "match x:\n    case a if:\n        pass", "line": 2}
+{"code": "match x:\n    case a := b:\n        pass", "line": 2}
+{"code": "match x:\n    case lambda: a:\n        pass", "line": 2}
+{"code": "match x:\n    case if:\n        pass", "line": 2}
+{"code": "match x:\n    case [,]:\n        pass", "line": 2}
+{"code": "match x:\n    case (,):\n        pass", "line": 2}
+{"code": "match x:\n    case ,:\n        pass", "line": 2}
+{"code": "match x:\n    case - - 1:\n        pass", "line": 2}
+{"code": "match x:\n    case --1:\n        pass", "line": 2}
+{"code": "match x:\n    case ~1:\n        pass", "line": 2}
+{"code": "match x:\n    case ...:\n        pass", "line": 2}
+{"code": "match x:\n    case 1 * 2j:\n        pass", "line": 2}
+{"code": "match x:\n    case (a for a in b):\n        pass", "line": 2}
+{"code": "match x:\n    case a == b:\n        pass", "line": 2}
+{"code": "match x:\n    case a = b:\n        pass", "line": 2}
+{"code": "match x:\n    case 'a'.b:\n        pass", "line": 2}
+{"code": "match x:\n    case 1.real:\n        pass", "line": 2}
+{"code": "match x:", "line": 1}
+{"code": "match x:\n    pass", "line": 2}
+{"code": "match x:\ncase a: b", "line": 2}
+{"code": "match x:\n    case a: b\n    c", "line": 3}
+{"code": "match x: case a: b", "line": 1}
+{"code": "match *a:\n    case b: c", "line": 1}
+{"code": "match:\n    case a: b", "line": 1}
+{"code": "match x\n    case a: b", "line": 1}
+{"code": "match yield:\n    case a: b", "line": 1}
+{"code": "case a: b", "line": 1}
+{"code": "case a:\n    b", "line": 1}
+{"code": "match x:\n    case a\n        b", "line": 2}
+{"code": "match x:\n    case a:\n    b", "line": 3}
+{"code": "match x:\n    case a if: b", "line": 2}
+{"code": "match x:\n    case: b", "line": 2}
+{"code": "match x:\n    case a: if b: c", "line": 2}
+{"code": "match (a): int", "line": 1}
+{"code": "match a = b", "line": 1}
+{"code": "match a", "line": 1}
+{"code": "match a:\n    match b:\n        case c: d", "line": 2}

@@ -7,9 +7,10 @@ import os
 import re
 import sys
 
-GROUPS = ["stmt", "expr", "comprehension", "arguments", "arg", "keyword", "alias", "type_param", "withitem", "excepthandler"]
-ABSTRACT = {"stmt": "Stmt", "expr": "Expr", "type_param": "TypeParam"}
-PENDING = {"FormattedValue", "Interpolation", "JoinedStr", "TemplateStr", "Match"}
+GROUPS = ["stmt", "expr", "comprehension", "arguments", "arg", "keyword", "alias", "type_param", "withitem", "excepthandler",
+          "match_case", "pattern"]
+ABSTRACT = {"stmt": "Stmt", "expr": "Expr", "type_param": "TypeParam", "pattern": "Pattern"}
+PENDING = {"FormattedValue", "Interpolation", "JoinedStr", "TemplateStr"}
 # Optional in the ASDL only for trees built by hand: the parser always sets them.
 ALWAYS_SET = {"level", "is_lazy"}
 ENUMS = {
@@ -35,7 +36,7 @@ def php_class(name):
 
 def php_type(asdl):
     base = asdl.rstrip("?*")
-    return {"identifier": "string", "string": "string", "int": "int"}.get(base) or php_class(base)
+    return {"identifier": "string", "string": "string", "int": "int", "constant": "?bool"}.get(base) or php_class(base)
 
 
 def kind_class(kind, group):

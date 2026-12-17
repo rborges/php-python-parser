@@ -187,6 +187,18 @@ final class ExpressionParser
         return $expression;
     }
 
+    /** `subject_expr`: what a `match` looks at, possibly a tuple without parentheses. */
+    public function matchSubject(): Expr
+    {
+        $start = $this->tokens->current;
+        $subject = $this->starNamedExpression();
+        if ($this->tokens->is(TokenType::Comma)) {
+            return $this->tupleFrom($start, $subject, $this->starNamedExpression(...));
+        }
+
+        return $subject instanceof Starred ? $this->tokens->fail('cannot use starred expression here', $start) : $subject;
+    }
+
     private function startsAssignmentExpression(): bool
     {
         return $this->tokens->isIdentifier() && $this->tokens->next()->type === TokenType::ColonEqual;
@@ -499,7 +511,7 @@ final class ExpressionParser
         }
     }
 
-    private function strings(): Expr
+    public function strings(): Expr
     {
         $strings = [$this->tokens->expect(TokenType::String)];
         while ($this->tokens->is(TokenType::String)) {

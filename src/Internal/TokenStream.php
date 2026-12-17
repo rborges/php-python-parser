@@ -86,6 +86,17 @@ final class TokenStream
         return false;
     }
 
+    /** Whether the line ends with a `:`, which no simple statement does. */
+    public function lineOpensBlock(): bool
+    {
+        $index = $this->index;
+        while (isset($this->tokens[$index + 1]) && $this->tokens[$index + 1]->type !== TokenType::Newline) {
+            $index++;
+        }
+
+        return $this->tokens[$index]->type === TokenType::Colon;
+    }
+
     public function is(TokenType $type): bool
     {
         return $this->current->type === $type;

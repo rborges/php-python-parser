@@ -580,3 +580,281 @@ if a:
     b
     c() = 1
 d
+---
+match x:
+    case *a:
+        pass
+---
+match x:
+    case *_:
+        pass
+---
+match x:
+    case (*a):
+        pass
+---
+match x:
+    case a b:
+        pass
+---
+match x:
+    case 1 + 2:
+        pass
+---
+match x:
+    case 1j + 2j:
+        pass
+---
+match x:
+    case 1 + a:
+        pass
+---
+match x:
+    case -a:
+        pass
+---
+match x:
+    case 1 - -2j:
+        pass
+---
+match x:
+    case not a:
+        pass
+---
+match x:
+    case a + b:
+        pass
+---
+match x:
+    case a()():
+        pass
+---
+match x:
+    case _.a:
+        pass
+---
+match x:
+    case _():
+        pass
+---
+match x:
+    case a as _:
+        pass
+---
+match x:
+    case a as b.c:
+        pass
+---
+match x:
+    case a as b():
+        pass
+---
+match x:
+    case a as (b):
+        pass
+---
+match x:
+    case a as b as c:
+        pass
+---
+match x:
+    case a |:
+        pass
+---
+match x:
+    case | a:
+        pass
+---
+match x:
+    case [a:
+        pass
+---
+match x:
+    case (a, b:
+        pass
+---
+match x:
+    case {a: b}:
+        pass
+---
+match x:
+    case {f(): a}:
+        pass
+---
+match x:
+    case {**a, 'b': c}:
+        pass
+---
+match x:
+    case {**_}:
+        pass
+---
+match x:
+    case {**a.b}:
+        pass
+---
+match x:
+    case {'a'}:
+        pass
+---
+match x:
+    case {'a': *b}:
+        pass
+---
+match x:
+    case {*a}:
+        pass
+---
+match x:
+    case A(b=1, c):
+        pass
+---
+match x:
+    case A(,):
+        pass
+---
+match x:
+    case A(b,,c):
+        pass
+---
+match x:
+    case A(*b):
+        pass
+---
+match x:
+    case A(**b):
+        pass
+---
+match x:
+    case A(b.c=d):
+        pass
+---
+match x:
+    case a[0]:
+        pass
+---
+match x:
+    case a if:
+        pass
+---
+match x:
+    case a := b:
+        pass
+---
+match x:
+    case lambda: a:
+        pass
+---
+match x:
+    case if:
+        pass
+---
+match x:
+    case [,]:
+        pass
+---
+match x:
+    case (,):
+        pass
+---
+match x:
+    case ,:
+        pass
+---
+match x:
+    case - - 1:
+        pass
+---
+match x:
+    case --1:
+        pass
+---
+match x:
+    case ~1:
+        pass
+---
+match x:
+    case ...:
+        pass
+---
+match x:
+    case 1 * 2j:
+        pass
+---
+match x:
+    case (a for a in b):
+        pass
+---
+match x:
+    case a == b:
+        pass
+---
+match x:
+    case a = b:
+        pass
+---
+match x:
+    case 'a'.b:
+        pass
+---
+match x:
+    case 1.real:
+        pass
+---
+match x:
+---
+match x:
+    pass
+---
+match x:
+case a: b
+---
+match x:
+    case a: b
+    c
+---
+match x: case a: b
+---
+match *a:
+    case b: c
+---
+match:
+    case a: b
+---
+match x
+    case a: b
+---
+match yield:
+    case a: b
+---
+case a: b
+---
+case a:
+    b
+---
+match x:
+    case a
+        b
+---
+match x:
+    case a:
+    b
+---
+match x:
+    case a if: b
+---
+match x:
+    case: b
+---
+match x:
+    case a: if b: c
+---
+match (a): int
+---
+match a = b
+---
+match a
+---
+match a:
+    match b:
+        case c: d

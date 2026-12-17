@@ -491,3 +491,359 @@ def a():
     pass
   # odd comment
 b
+---
+match x:
+    case a:
+        pass
+---
+match x:
+    case _:
+        pass
+---
+match x:
+    case None:
+        pass
+---
+match x:
+    case True:
+        pass
+---
+match x:
+    case False:
+        pass
+---
+match x:
+    case 1:
+        pass
+---
+match x:
+    case -1:
+        pass
+---
+match x:
+    case +1:
+        pass
+---
+match x:
+    case 1.5:
+        pass
+---
+match x:
+    case 2j:
+        pass
+---
+match x:
+    case -2j:
+        pass
+---
+match x:
+    case 1 + 2j:
+        pass
+---
+match x:
+    case -1 - 2j:
+        pass
+---
+match x:
+    case +1 + 2j:
+        pass
+---
+match x:
+    case 'a':
+        pass
+---
+match x:
+    case 'a' 'b':
+        pass
+---
+match x:
+    case b'a':
+        pass
+---
+match x:
+    case a.b:
+        pass
+---
+match x:
+    case a.b.c:
+        pass
+---
+match x:
+    case (a):
+        pass
+---
+match x:
+    case ((a)):
+        pass
+---
+match x:
+    case ():
+        pass
+---
+match x:
+    case (a,):
+        pass
+---
+match x:
+    case (a, b):
+        pass
+---
+match x:
+    case (a, b,):
+        pass
+---
+match x:
+    case []:
+        pass
+---
+match x:
+    case [a]:
+        pass
+---
+match x:
+    case [a,]:
+        pass
+---
+match x:
+    case [a, *b]:
+        pass
+---
+match x:
+    case [*_, a]:
+        pass
+---
+match x:
+    case (*a,):
+        pass
+---
+match x:
+    case (*a, b):
+        pass
+---
+match x:
+    case a,:
+        pass
+---
+match x:
+    case a, b:
+        pass
+---
+match x:
+    case a, *b,:
+        pass
+---
+match x:
+    case *a, b:
+        pass
+---
+match x:
+    case *_,:
+        pass
+---
+match x:
+    case a | b:
+        pass
+---
+match x:
+    case (a | b) as c:
+        pass
+---
+match x:
+    case 1 | 2 as c:
+        pass
+---
+match x:
+    case a as b:
+        pass
+---
+match x:
+    case (a as b), c:
+        pass
+---
+match x:
+    case {}:
+        pass
+---
+match x:
+    case {'a': b}:
+        pass
+---
+match x:
+    case {'a': b, **c}:
+        pass
+---
+match x:
+    case {**a}:
+        pass
+---
+match x:
+    case {**a,}:
+        pass
+---
+match x:
+    case {'a': 1, a.b: c, -1: d, 1 + 2j: e, None: f, True: g,}:
+        pass
+---
+match x:
+    case {'a' 'b': _}:
+        pass
+---
+match x:
+    case {_.a: b}:
+        pass
+---
+match x:
+    case A():
+        pass
+---
+match x:
+    case A(b):
+        pass
+---
+match x:
+    case A(b, c,):
+        pass
+---
+match x:
+    case A(b=c):
+        pass
+---
+match x:
+    case A(b, c=d, e=1,):
+        pass
+---
+match x:
+    case A.b(c.d, [e], f={}):
+        pass
+---
+match x:
+    case A(_=b):
+        pass
+---
+match x:
+    case A(b as c, d=e as f):
+        pass
+---
+match x:
+    case match:
+        pass
+---
+match x:
+    case case:
+        pass
+---
+match x:
+    case type.a:
+        pass
+---
+match x:
+    case lazy():
+        pass
+---
+match x:
+    case [1, (2 | 3), {'a': [b, *_]}]:
+        pass
+---
+match x:
+    case (1 + 2j):
+        pass
+---
+match x:
+    case [a, b] | (c, d):
+        pass
+---
+match x:
+    case None | False:
+        pass
+---
+match x:
+    case a if b: c
+    case d if (e := f): g
+    case h if i := j:
+        k
+
+l
+---
+match a, b:
+    case c: d
+---
+match a,:
+    case c: d
+---
+match *a, b:
+    case c: d
+---
+match (a, b):
+    case c: d
+---
+match (a):
+    case c: d
+---
+match [a]:
+    case c: d
+---
+match -a:
+    case c: d
+---
+match a := b:
+    case c: d
+---
+match a[b:c]:
+    case c: d
+---
+match {a: b}:
+    case c: d
+---
+match lambda: a:
+    case c: d
+---
+match match:
+    case case:
+        case = match
+---
+match x:  # comment
+    # other
+    case 1:
+        match y:
+            case 2: pass
+    case _: pass
+---
+def a():
+    match b:
+        case c:
+            return d
+    return e
+---
+match[a]: int
+---
+match[a:b]
+---
+match: int
+---
+match = {
+    a:
+    b}
+---
+match (a), b
+---
+match * a
+---
+match - a
+---
+match.a
+---
+match in a
+---
+match not in a
+---
+match is a
+---
+match if a else b
+---
+match, case
+---
+match; a
+---
+if match: case
+---
+if a: match(b)

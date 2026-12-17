@@ -13,6 +13,8 @@ use RBorges\PythonParser\Node\Expr;
 use RBorges\PythonParser\Node\For_;
 use RBorges\PythonParser\Node\FunctionDef;
 use RBorges\PythonParser\Node\If_;
+use RBorges\PythonParser\Node\Match_;
+use RBorges\PythonParser\Node\MatchCase;
 use RBorges\PythonParser\Node\Module;
 use RBorges\PythonParser\Node\Starred;
 use RBorges\PythonParser\Node\Stmt;
@@ -37,10 +39,13 @@ final class StatementParser
 
     private readonly SimpleStatementParser $simple;
 
+    private readonly PatternParser $patterns;
+
     public function __construct(private readonly TokenStream $tokens)
     {
         $this->expressions = new ExpressionParser($tokens);
         $this->simple = new SimpleStatementParser($tokens, $this->expressions);
+        $this->patterns = new PatternParser($tokens, $this->expressions);
     }
 
     public function module(): Module
@@ -67,6 +72,7 @@ final class StatementParser
             'with' => $this->with($start),
             'try' => $this->try($start),
             'async' => $this->async($start),
+            'match' => $this->tokens->lineOpensBlock() ? $this->match($start) : null,
             default => null,
         };
         if ($compound !== null) {
@@ -312,5 +318,23 @@ final class StatementParser
         }
 
         return new ExceptHandler($type, $name, $this->block(), ...$this->tokens->span($start));
+    }
+
+    private function match(Token $start): Match_
+    {
+        $this->tokens->advance();
+        $subject = $this->expressions->matchSubject();
+        $this->tokens->expect(TokenType::Colon);
+        $this->tokens->expect(TokenType::Newline);
+        $this->tokens->expect(TokenType::Indent);
+        $cases = [];
+        do {
+            $this->tokens->expectKeyword('case');
+            $pattern = $this->patterns->patterns();
+            $guard = $this->tokens->acceptKeyword('if') ? $this->expressions->namedExpression() : null;
+            $cases[] = new MatchCase($pattern, $guard, $this->block());
+        } while (!$this->tokens->accept(TokenType::Dedent));
+
+        return new Match_($subject, $cases, ...$this->tokens->span($start));
     }
 }

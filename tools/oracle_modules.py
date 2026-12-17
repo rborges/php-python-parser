@@ -16,9 +16,9 @@ import warnings
 
 from oracle_statements import POOL, leading_tokens
 from oracle_tokens import files
-from oracle_trees import dump, has_fstring, has_match, has_normalized_name, segment
+from oracle_trees import dump, has_fstring, has_normalized_name, segment
 
-WORDS = POOL + "def class if elif else: while with try: except except* finally: case async f(x) x: \n \n\x20\x20\x20\x20".split(" ")
+WORDS = POOL + "def class if elif else: while with try: except except* finally: case match as | _ async f(x) x: \n \n\x20\x20\x20\x20".split(" ")
 ENCODINGS = {"utf-8", "utf-8-sig", "iso-8859-1"}
 
 
@@ -60,7 +60,7 @@ def main():
     sys.setrecursionlimit(20000)
     mutations, rng = int(sys.argv[2]), random.Random(2)
     seen = set()
-    counts = {"valid": 0, "invalid": 0, "with f-strings": 0, "with match": 0, "with NFKC names": 0, "unsupported": 0}
+    counts = {"valid": 0, "invalid": 0, "with f-strings": 0, "with NFKC names": 0, "unsupported": 0}
 
     with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as out:
 
@@ -74,7 +74,7 @@ def main():
                 counts["invalid"] += 1
                 out.write(json.dumps(origin | {"tree": None}) + "\n")
                 return
-            reason = "with f-strings" if has_fstring(tree) else "with match" if has_match(tree) else None
+            reason = "with f-strings" if has_fstring(tree) else None
             reason = reason or ("with NFKC names" if has_normalized_name(text) else None)
             counts[reason or "valid"] += 1
             if reason is None:

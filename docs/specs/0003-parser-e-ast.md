@@ -17,7 +17,7 @@ Cada etapa é um PR com testes próprios.
    `global`, `nonlocal`, `type`.
 3. **Blocos** (feita em 17/12/2026)**:** `def`, `class`, decorators, parâmetros (`/`, `*`, `**`), parâmetros de tipo, `if`, `for`, `while`,
    `with`, `try`, `except*` e as formas `async`.
-4. **`match`** e todos os padrões.
+4. **`match`** e todos os padrões (feita em 17/12/2026).
 5. **f-strings e t-strings** como nós, com concatenação implícita.
 6. **Modo tolerante.**
 
@@ -84,6 +84,14 @@ Cada instrução foi lida sozinha, como um arquivo. Arquivos inteiros entram na 
 | Blocos alterados ao acaso (4.795 válidos e 29.537 inválidos) | 34.332 | 0 | – |
 
 Ficaram de fora 285 arquivos com f-strings, 2 com `match` e 1 com nome normalizado (NFKC).
+
+## Medições da etapa 4 (17/12/2026, mesmas condições)
+
+| Comparados | Quantidade | Diferentes |
+|---|---|---|
+| Arquivos inteiros da biblioteca padrão e fixtures, agora com `match` | 420 | 0 |
+| `match` alterados ao acaso (2.457 válidos e 24.460 inválidos) | 26.917 | 0 |
+| Blocos das fixtures alterados ao acaso (2.910 válidos e 21.187 inválidos) | 24.097 | 0 |
 
 ## Fora do escopo
 
