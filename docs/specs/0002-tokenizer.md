@@ -36,11 +36,21 @@ indentação, strings e expressões em várias linhas.
 
 ## Critérios de aceite
 
-- [ ] Tokens iguais aos do módulo `tokenize` do Python 3.15 (tipo, texto, início e fim) em todo o corpus da spec 0004,
+- [x] Tokens iguais aos do módulo `tokenize` do Python 3.15 (tipo, texto, início e fim) em todo o corpus da spec 0004,
       descontadas diferenças de formato listadas e justificadas no teste.
-- [ ] Cada linha da tabela de casos de borda tem um teste.
-- [ ] O tempo cresce de forma linear: dobrar o arquivo não passa de 2,5 vezes o tempo.
-- [ ] Velocidade medida e registrada. Meta inicial, a confirmar: 100 mil linhas por segundo em PHP 8.3 sem JIT.
+- [x] Cada linha da tabela de casos de borda tem um teste.
+- [x] O tempo cresce de forma linear: dobrar o arquivo não passa de 2,5 vezes o tempo.
+- [x] Velocidade medida e registrada. Meta inicial, a confirmar: 100 mil linhas por segundo em PHP 8.3 sem JIT.
+
+## Medições (17/12/2026, PHP 8.3 sem JIT, em Docker)
+
+| Corpus | Arquivos comparados | Diferentes | Linhas por segundo |
+|---|---|---|---|
+| Biblioteca padrão do Python 3.15.3 | 692 | 0 | 320 mil |
+| Biblioteca padrão do Python 3.14, com os testes | 1.845 | 1 (codificação KOI8-R, fora do escopo) | 255 mil |
+| Corpus local | 1.596 | 0 | 205 mil |
+
+Nenhuma diferença de formato em relação ao `tokenize` precisou ser aceita.
 
 ## Fora do escopo
 

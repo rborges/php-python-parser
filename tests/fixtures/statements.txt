@@ -1,0 +1,493 @@
+
+---
+# only a comment
+---
+a
+---
+a; b;
+---
+a; b; c
+---
+(a)
+---
+*a
+---
+*a, b
+---
+yield
+---
+yield a, *b
+---
+await x
+---
+a = 1
+---
+a = b = c
+---
+a, b = c, d
+---
+a, = b
+---
+*a, b = c
+---
+*a = b
+---
+(a) = 1
+---
+(a, b) = c
+---
+((a, b), [c, *d]) = e
+---
+[] = a
+---
+() = a
+---
+[a, b] = c
+---
+a.b = c[d] = e().f = g
+---
+a = yield
+---
+a = yield b, c
+---
+a = b = yield from c
+---
+a = *b, c
+---
+x = y if z else w
+---
+a: int
+---
+a: int = 1
+---
+(a): int = 1
+---
+((a)): int
+---
+a.b: int
+---
+(a.b): int = c
+---
+a[0]: int = *b, c
+---
+a: int = yield
+---
+(a()).b: int
+---
+(a, b)[0]: int
+---
+a += 1
+---
+(a) -= b, c
+---
+a.b *= yield
+---
+a[0] @= 1
+---
+a /= 1; a %= 1; a &= 1; a |= 1; a ^= 1
+---
+a <<= 1; a >>= 1; a **= 1; a //= 1
+---
+import a
+---
+import a.b.c as d, e
+---
+lazy import a, b.c as d
+---
+from a import b
+---
+from a.b import c as d, e
+---
+from a import *
+---
+from . import a
+---
+from .. import a
+---
+from ... import a
+---
+from .... import a
+---
+from ...a.b import c
+---
+from . . a import b
+---
+from a import (b, c as d)
+---
+from a import (
+    b,  # comment
+    c,
+)
+---
+lazy from a import b
+---
+lazy from . import b
+---
+lazy from .__future__ import b
+---
+from .lazy import a
+---
+from __future__ import annotations
+---
+lazy = 1
+---
+lazy
+---
+lazy.a = lazy(b)
+---
+lazy: int
+---
+lazy; a
+---
+import lazy
+---
+type = 1
+---
+type(a)
+---
+type: int
+---
+type in a
+---
+type not in a
+---
+type[a] = b
+---
+type.a
+---
+match = case = type
+---
+match(a)
+---
+case[0]
+---
+_ = 1
+---
+type A = int
+---
+type A[T] = list[T]
+---
+type A[T: int, *Ts, **P] = B
+---
+type A[T: (int, str) = int, *Ts = *B, **P = [int],] = C
+---
+type A[*Ts = B] = C
+---
+type type = type
+---
+type match = lazy
+---
+type A = lambda: b
+---
+return
+---
+return a
+---
+return a, *b
+---
+return (a)
+---
+return (yield)
+---
+raise
+---
+raise a
+---
+raise a from b
+---
+raise a from None
+---
+assert a
+---
+assert a, b
+---
+assert (a, b)
+---
+del a
+---
+del a,
+---
+del a, b.c, d[0]
+---
+del (a)
+---
+del (a, b), [c, (d)]
+---
+del ()
+---
+del []
+---
+del (a).b
+---
+del a().b
+---
+global a
+---
+global a, b
+---
+nonlocal a, b
+---
+pass
+---
+break
+---
+continue
+---
+pass; break; continue
+---
+a = (
+    b +
+    c
+)
+---
+a = b \
+    + c
+---
+'doc'
+
+import a
+
+
+b = '''x
+y'''; c = 1
+d
+---
+ação = 'é'; b
+---
+a = 1 # comment
+# other
+b
+---
+if a: b
+---
+if a: b; c;
+---
+if a:
+    b
+elif c:
+    d
+elif e: f
+else:
+    g
+
+h
+---
+if a := b:
+    pass
+else: pass
+---
+if a:
+    if b:
+        c
+    else:
+        d
+    # comment
+
+    e
+---
+while a:
+    break
+else:
+    continue
+---
+while (a := b): pass
+---
+for a in b: c
+---
+for a, *b in c, *d:
+    e
+else:
+    f
+---
+for (a, b), c.d, e[0] in f: pass
+---
+for a, in b: pass
+---
+for a in *b, c: pass
+---
+async for a in b:
+    c
+else: d
+---
+with a: b
+---
+with a, b as c, d as (e, f): g
+---
+with (a): b
+---
+with (a, b): c
+---
+with (a, b,): c
+---
+with (a,): c
+---
+with (a as b): c
+---
+with (a, b as c, d as e.f,): g
+---
+with (a, b) as c: d
+---
+with (a), (b): c
+---
+with (a).b as c, d: e
+---
+with (a, b).c: d
+---
+with (): a
+---
+with (*a, b): c
+---
+with (a := b): c
+---
+with (a, b := c): d
+---
+with (a, (b := c)): d
+---
+with ((a, b)): c
+---
+with ((a, b), c): d
+---
+with (yield): a
+---
+with (a for b in c): d
+---
+with a as [b, *c]: d
+---
+with a() as b[0], c: d
+---
+with (
+    a(),
+    b() as c,  # comment
+):
+    d
+---
+async with a as b, c: d
+---
+async with (a as b, c): d
+---
+with (lambda: a): b
+---
+with (a if b else c) as d: e
+---
+try: a
+finally: b
+---
+try:
+    a
+except:
+    b
+---
+try:
+    a
+except b:
+    c
+except (d, e) as f:
+    g
+except h, i:
+    j
+except k,: l
+else:
+    m
+finally:
+    n
+---
+try: a
+except (b), (c): d
+---
+try: a
+except* b: c
+except *(d, e) as f: g
+except* h, i: j
+else: k
+---
+class A: pass
+---
+class A(): pass
+---
+class A(B, *C, d=E, **F):
+    'doc'
+    a = 1
+
+    def b(self): return self.a
+---
+class A[T: int, *Ts](B[T]): pass
+---
+@a
+@b.c(d)
+@(e := f)
+class A: pass
+---
+def a(): pass
+---
+def a(b, c=1, /, d: int = 2, *e: int, f, g: str = h, **i: j) -> k: pass
+---
+def a(b, /): pass
+---
+def a(b, /, c): pass
+---
+def a(*, b): pass
+---
+def a(*, b=1, c, **d,): pass
+---
+def a(*b: *c): pass
+---
+def a(**b): pass
+---
+def a(
+    b,  # comment
+    c: d = e,
+) -> (f, g):
+    """doc"""
+    return b
+---
+def a[T, **P](b: T) -> P: return b
+---
+@a
+def b(): pass
+---
+async def a(b):
+    await b
+    async with c: pass
+    async for d in e: yield d
+    return [f async for f in g]
+---
+@a
+async def b(): pass
+---
+def a():
+    def b():
+        class C:
+            def d(self):
+                pass
+        return C
+    return b
+---
+def a(): pass; return
+---
+def a():
+	if b:
+		c
+	d
+---
+def a():
+    b = (
+1,
+  2)
+    return b
+---
+if a:
+    b
+# end
+
+---
+class A:
+    pass
+
+
+
+b
+---
+def a():
+    pass
+  # odd comment
+b

@@ -1,0 +1,64 @@
+a b
+a +
+(a
+1 = 2
+None.x.
+a.None
+a.1
+not
+a not b
+a if b
+a if b else
+lambda
+lambda a=1, b: 0
+lambda *: 0
+lambda *, **a: 0
+lambda *a, *b: 0
+lambda /, a: 0
+lambda a, /, b, /: 0
+lambda **a, b: 0
+lambda a.b: 0
+f(a=1, b)
+f(**a, b)
+f(**a, *b)
+f(a.b=1)
+f(True=1)
+f(a, x for x in y)
+f(x for x in y, 1)
+f(x for x in y,)
+f(a:=1=2)
+x[]
+x[a:=1:2]
+(*a)
+(*a or b,)
+(*not a, b)
+*a
+(a := 1 := 2)
+a := 1
+(a.b := 1)
+{a: b, c}
+{a, b: c}
+{a:}
+{**a or b}
+{*a: b}
+{a := 1: b}
+[x for x in]
+[x for 1 in y]
+[x for f() in y]
+[x for x in a if b else c]
+[x, y for x in z]
+[x for -x in y]
+yield a
+(yield from a, b)
+(yield from *a)
+await
+await await a
+'a' b'b'
+b'é'
+'\x1'
+'\u12'
+'\U00110000'
+'\N'
+a $ b
+if
+class
