@@ -47,9 +47,9 @@ O que não está na tabela leva `@internal` e pode mudar sem aviso.
 ## Critérios de aceite
 
 - [ ] `composer require` instala a lib sem pacote adicional de runtime.
-- [ ] Os elementos da tabela existem com essas assinaturas, cobertos por teste.
-- [ ] PHPStan no nível máximo, sem baseline.
-- [ ] Um teste de arquitetura falha se uma classe pública nova não estiver nesta spec nem com `@internal`.
+- [x] Os elementos da tabela existem com essas assinaturas, cobertos por teste.
+- [x] PHPStan no nível máximo, sem baseline.
+- [x] Um teste de arquitetura falha se uma classe pública nova não estiver nesta spec nem com `@internal`.
 
 ## Fora do escopo
 
