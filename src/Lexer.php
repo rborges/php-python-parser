@@ -16,6 +16,8 @@ final class Lexer
 
     private const int MAX_NESTED_FSTRINGS = 150;
 
+    private const int MAX_FIELD_DEPTH = 3;
+
     private const int TAB_SIZE = 8;
 
     private const string TOKEN = '~[ \t\f]*+(?:'
@@ -224,7 +226,7 @@ final class Lexer
         $quoteSize = strlen($state->quotes);
 
         if (($code[$start] ?? '') === '{' && ($code[$start + 1] ?? '') !== '{') {
-            $state->enterField();
+            $this->enterField($state);
 
             return true;
         }
@@ -266,7 +268,7 @@ final class Lexer
                 return false;
             } elseif ($character === '{') {
                 $this->addFStringText($state, $start, $position);
-                $state->enterField();
+                $this->enterField($state);
 
                 return true;
             } elseif ($character === '}') {
@@ -285,6 +287,14 @@ final class Lexer
             } else {
                 $position++;
             }
+        }
+    }
+
+    private function enterField(FStringState $state): void
+    {
+        $state->enterField();
+        if ($state->fieldDepth >= self::MAX_FIELD_DEPTH) {
+            $this->fail('f-string: expressions nested too deeply');
         }
     }
 

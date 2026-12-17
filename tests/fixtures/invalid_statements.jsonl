@@ -336,3 +336,56 @@
 {"code": "match a = b", "line": 1}
 {"code": "match a", "line": 1}
 {"code": "match a:\n    match b:\n        case c: d", "line": 2}
+{"code": "f\"", "line": 1}
+{"code": "f\"{\"", "line": 1}
+{"code": "f\"{}\"", "line": 1}
+{"code": "f\"{ }\"", "line": 1}
+{"code": "f\"{a\"", "line": 1}
+{"code": "f\"}\"", "line": 1}
+{"code": "f\"a}\"", "line": 1}
+{"code": "f\"{a!}\"", "line": 1}
+{"code": "f\"{a!x}\"", "line": 1}
+{"code": "f\"{a!rr}\"", "line": 1}
+{"code": "f\"{a! r}\"", "line": 1}
+{"code": "f\"{a !r b}\"", "line": 1}
+{"code": "f\"{a!r=}\"", "line": 1}
+{"code": "f\"{a b}\"", "line": 1}
+{"code": "f\"{=}\"", "line": 1}
+{"code": "f\"{!r}\"", "line": 1}
+{"code": "f\"{:a}\"", "line": 1}
+{"code": "f\"{lambda x: 1}\"", "line": 1}
+{"code": "f\"{a:{}}\"", "line": 1}
+{"code": "f\"{a:{b}\"", "line": 1}
+{"code": "f\"{a)}\"", "line": 1}
+{"code": "f\"{a:{b:{c:{d}}}}\"", "line": 1}
+{"code": "f\"{a\n\"", "line": 2}
+{"code": "f\"a\nb\"", "line": 1}
+{"code": "f\"{a = b}\"", "line": 1}
+{"code": "f\"{a += 1}\"", "line": 1}
+{"code": "f\"{*a}b\" b\"c\"", "line": 1}
+{"code": "b\"a\" f\"b\"", "line": 1}
+{"code": "f\"a\" b\"b\"", "line": 1}
+{"code": "t\"a\" \"b\"", "line": 1}
+{"code": "\"a\" t\"b\"", "line": 1}
+{"code": "t\"a\" f\"b\"", "line": 1}
+{"code": "f\"a\" t\"b\"", "line": 1}
+{"code": "f\"a\" = 1", "line": 1}
+{"code": "f\"{a}\" = 1", "line": 1}
+{"code": "del f\"{a}\"", "line": 1}
+{"code": "t\"{}\"", "line": 1}
+{"code": "t\"{a!x}\"", "line": 1}
+{"code": "f\"\\x1\"", "line": 1}
+{"code": "f\"\\N\"", "line": 1}
+{"code": "f\"{a:{b!x}}\"", "line": 1}
+{"code": "f\"{return}\"", "line": 1}
+{"code": "f\"{a:}}\"", "line": 1}
+{"code": "f\"{a!1}\"", "line": 1}
+{"code": "f\"{a == }\"", "line": 1}
+{"code": "f\"{a=b}\"", "line": 1}
+{"code": "f\"{a;b}\"", "line": 1}
+{"code": "f\"{#}\"", "line": 1}
+{"code": "f\"{a[}\"", "line": 1}
+{"code": "a f\"b\"", "line": 1}
+{"code": "f\"{a}\" b", "line": 1}
+{"code": "f\"{a:b\" c", "line": 1}
+{"code": "f\"{a!s:b!r", "line": 1}

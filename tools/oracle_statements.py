@@ -3,7 +3,7 @@
 Usage: python oracle_statements.py OUTPUT MUTATIONS ROOT [ROOT...]
 Line: {"code", "tree"}; the tree is null when Python rejects the code.
 MUTATIONS is how many random changes of each statement to add, most of them invalid.
-Left out, and counted: f-strings and t-strings (not parsed yet) and names that Python rewrites with NFKC.
+Left out, and counted: names that Python rewrites with NFKC.
 """
 import ast
 import io
@@ -14,7 +14,7 @@ import tokenize
 import warnings
 
 from oracle_tokens import files
-from oracle_trees import dump, has_fstring, has_normalized_name, segment
+from oracle_trees import dump, has_normalized_name, segment
 
 SIMPLE = (
     ast.Return, ast.Delete, ast.Assign, ast.TypeAlias, ast.AugAssign, ast.AnnAssign, ast.Raise, ast.Assert,
@@ -47,7 +47,7 @@ def main():
     warnings.simplefilter("ignore")
     sys.setrecursionlimit(10000)
     rng = random.Random(1)
-    seen, counts = set(), {"valid": 0, "invalid": 0, "f-strings": 0, "NFKC names": 0, "compound": 0}
+    seen, counts = set(), {"valid": 0, "invalid": 0, "NFKC names": 0, "compound": 0}
     with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as out:
 
         def add(code):
@@ -56,17 +56,13 @@ def main():
             seen.add(code)
             try:
                 tree = ast.parse(code)
-            except (SyntaxError, ValueError):
-                # Without the tree there is no way to tell an f-string from another string.
-                if any(t.type in (tokenize.FSTRING_START, tokenize.TSTRING_START) for t in leading_tokens(code)):
-                    counts["f-strings"] += 1
+            except (SyntaxError, ValueError) as error:
+                if "unknown Unicode character name" in str(error):
                     return
                 counts["invalid"] += 1
                 out.write(json.dumps({"code": code, "tree": None}) + "\n")
                 return
-            if has_fstring(tree):
-                counts["f-strings"] += 1
-            elif has_normalized_name(code):
+            if has_normalized_name(code):
                 counts["NFKC names"] += 1
             elif not all(isinstance(statement, SIMPLE) for statement in tree.body):
                 counts["compound"] += 1

@@ -34,8 +34,11 @@ final class TokenStream
 
     private int $index = 0;
 
+    /** @var list<string>|null Lines of the decoded source, split only when a `{value=}` or a t-string needs them. */
+    private ?array $lines = null;
+
     /** @param list<Token> $tokens */
-    public function __construct(array $tokens)
+    public function __construct(array $tokens, private readonly string $code)
     {
         $significant = [];
         foreach ($tokens as $token) {
@@ -163,6 +166,20 @@ final class TokenStream
         }
 
         return $this->advance();
+    }
+
+    /** The source from the end of one token to the start of another. */
+    public function sourceBetween(Token $start, Token $end): string
+    {
+        $this->lines ??= explode("\n", SourceDecoder::decode($this->code));
+        if ($start->endLine === $end->line) {
+            return substr($this->lines[$end->line - 1], $start->endColumn, $end->column - $start->endColumn);
+        }
+        $lines = array_slice($this->lines, $start->endLine - 1, $end->line - $start->endLine);
+        $lines[0] = substr($lines[0], $start->endColumn);
+        $lines[] = substr($this->lines[$end->line - 1], 0, $end->column);
+
+        return implode("\n", $lines);
     }
 
     /** @return array{int, int, int, int} From the given token to the last one consumed. */

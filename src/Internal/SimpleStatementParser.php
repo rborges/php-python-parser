@@ -111,7 +111,7 @@ final class SimpleStatementParser
 
     private function expressionOrAssignment(Token $start): Stmt
     {
-        $expression = $this->yieldOrStarExpressions();
+        $expression = $this->expressions->yieldOrStarExpressions();
         if ($this->tokens->is(TokenType::Equal)) {
             return $this->assignment($start, $expression);
         }
@@ -126,12 +126,7 @@ final class SimpleStatementParser
         $target = $this->singleTarget($expression, $start);
         $this->tokens->advance();
 
-        return new AugAssign($target, $operator, $this->yieldOrStarExpressions(), ...$this->tokens->span($start));
-    }
-
-    private function yieldOrStarExpressions(): Expr
-    {
-        return $this->tokens->isKeyword('yield') ? $this->expressions->yieldExpression() : $this->expressions->starExpressions();
+        return new AugAssign($target, $operator, $this->expressions->yieldOrStarExpressions(), ...$this->tokens->span($start));
     }
 
     private function assignment(Token $start, Expr $value): Assign
@@ -142,7 +137,7 @@ final class SimpleStatementParser
             $targets[] = $this->expressions->asTarget($value, ExprContext::Store, $valueStart);
             $this->tokens->advance();
             $valueStart = $this->tokens->current;
-            $value = $this->yieldOrStarExpressions();
+            $value = $this->expressions->yieldOrStarExpressions();
         }
 
         return new Assign($targets, $value, null, ...$this->tokens->span($start));
@@ -156,7 +151,7 @@ final class SimpleStatementParser
         }
         $this->tokens->advance();
         $annotation = $this->expressions->expression();
-        $value = $this->tokens->accept(TokenType::Equal) ? $this->yieldOrStarExpressions() : null;
+        $value = $this->tokens->accept(TokenType::Equal) ? $this->expressions->yieldOrStarExpressions() : null;
         $isSimple = $target instanceof Name && $start->type === TokenType::Name;
 
         return new AnnAssign($target, $annotation, $value, (int) $isSimple, ...$this->tokens->span($start));

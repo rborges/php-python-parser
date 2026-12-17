@@ -81,8 +81,11 @@ final class ExpressionParser
 
     private int $depth = 0;
 
+    private readonly StringParser $strings;
+
     public function __construct(private readonly TokenStream $tokens)
     {
+        $this->strings = new StringParser($tokens, $this);
     }
 
     /**
@@ -92,7 +95,7 @@ final class ExpressionParser
      */
     public static function parse(string $code): Expr
     {
-        $tokens = new TokenStream(Lexer::tokenize($code));
+        $tokens = new TokenStream(Lexer::tokenize($code), $code);
         $parser = new self($tokens);
         $expression = $parser->tupleOf($parser->expression(...));
         $tokens->accept(TokenType::Newline);
@@ -209,7 +212,13 @@ final class ExpressionParser
         return $this->tokens->is(TokenType::Star) ? $this->starred($this->bitwiseOr(...)) : $this->namedExpression();
     }
 
-    public function yieldExpression(): Expr
+    /** `annotated_rhs`: what an assignment or a replacement field takes as value. */
+    public function yieldOrStarExpressions(): Expr
+    {
+        return $this->tokens->isKeyword('yield') ? $this->yieldExpression() : $this->starExpressions();
+    }
+
+    private function yieldExpression(): Expr
     {
         $start = $this->tokens->current;
         $this->tokens->expectKeyword('yield');
@@ -495,6 +504,8 @@ final class ExpressionParser
             case TokenType::Number:
                 return Literal::number($this->tokens->advance());
             case TokenType::String:
+            case TokenType::FStringStart:
+            case TokenType::TStringStart:
                 return $this->strings();
             case TokenType::Ellipsis:
                 $this->tokens->advance();
@@ -513,12 +524,7 @@ final class ExpressionParser
 
     public function strings(): Expr
     {
-        $strings = [$this->tokens->expect(TokenType::String)];
-        while ($this->tokens->is(TokenType::String)) {
-            $strings[] = $this->tokens->advance();
-        }
-
-        return Literal::string($strings);
+        return $this->strings->strings();
     }
 
     /** A tuple, a generator or an expression in parentheses. */

@@ -14,6 +14,6 @@ final class Parser
     /** @throws SyntaxError at the first error */
     public static function parse(string $code): Module
     {
-        return (new StatementParser(new TokenStream(Lexer::tokenize($code))))->module();
+        return (new StatementParser(new TokenStream(Lexer::tokenize($code), $code)))->module();
     }
 }
