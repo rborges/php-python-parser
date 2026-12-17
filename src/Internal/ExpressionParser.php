@@ -93,17 +93,18 @@ final class ExpressionParser
     public static function parse(string $code): Expr
     {
         $tokens = new TokenStream(Lexer::tokenize($code));
-        $expression = (new self($tokens))->expressions();
+        $parser = new self($tokens);
+        $expression = $parser->tupleOf($parser->expression(...));
         $tokens->accept(TokenType::Newline);
         $tokens->expect(TokenType::EndMarker);
 
         return $expression;
     }
 
-    /** `expressions`: one expression or a tuple without parentheses. */
-    public function expressions(): Expr
+    /** The tuple of `except a, b:`, from its first comma on. */
+    public function remainingExpressions(Token $start, Expr $first): Tuple
     {
-        return $this->tupleOf($this->expression(...));
+        return $this->tupleFrom($start, $first, $this->expression(...));
     }
 
     /** `star_expressions`: the same, also with `*iterable` items. */
@@ -117,10 +118,17 @@ final class ExpressionParser
     {
         $start = $this->tokens->current;
         $first = $item();
-        if (!$this->tokens->is(TokenType::Comma)) {
-            return $first;
-        }
 
+        return $this->tokens->is(TokenType::Comma) ? $this->tupleFrom($start, $first, $item) : $first;
+    }
+
+    /**
+     * A tuple without parentheses, from its first comma on.
+     *
+     * @param callable(): Expr $item
+     */
+    private function tupleFrom(Token $start, Expr $first, callable $item): Tuple
+    {
         $items = [$first];
         while ($this->tokens->accept(TokenType::Comma) && $this->startsExpression()) {
             $items[] = $item();
@@ -361,10 +369,11 @@ final class ExpressionParser
 
     /**
      * The arguments of a call or the bases and keywords of a class, with the parentheses.
+     * Only a call takes a generator without its own parentheses.
      *
      * @return array{list<Expr>, list<Keyword>}
      */
-    public function callArguments(): array
+    public function callArguments(bool $allowsGenerator = true): array
     {
         $open = $this->tokens->expect(TokenType::Lpar);
         $arguments = $keywords = [];
@@ -386,7 +395,7 @@ final class ExpressionParser
                 }
                 $argument = $isStarred ? $this->starred($this->expression(...)) : $this->namedExpression();
                 if ($this->startsComprehension()) {
-                    if ($arguments !== [] || $keywords !== []) {
+                    if (!$allowsGenerator || $arguments !== [] || $keywords !== []) {
                         $this->tokens->fail('Generator expression must be parenthesized', $start);
                     }
                     $generators = $this->generators();
@@ -700,7 +709,7 @@ final class ExpressionParser
         return new Tuple($targets, ExprContext::Store, ...$this->tokens->span($start));
     }
 
-    private function starTarget(): Expr
+    public function starTarget(): Expr
     {
         $start = $this->tokens->current;
         $target = $start->type === TokenType::Star ? $this->starred($this->primary(...)) : $this->primary();
@@ -728,14 +737,14 @@ final class ExpressionParser
     private function lambda(): Expr
     {
         $start = $this->tokens->advance();
-        $parameters = $this->parameters(TokenType::Colon);
+        $parameters = $this->parameters(TokenType::Colon, false);
         $this->tokens->expect(TokenType::Colon);
 
         return new Lambda($parameters, $this->expression(), ...$this->tokens->span($start));
     }
 
     /** Parameters up to the closing token, which is not consumed. */
-    private function parameters(TokenType $close): Arguments
+    public function parameters(TokenType $close, bool $withAnnotations): Arguments
     {
         $positionalOnly = $positional = $keywordOnly = $defaults = $keywordDefaults = [];
         $variadic = $keywords = null;
@@ -755,16 +764,16 @@ final class ExpressionParser
                 }
                 $afterStar = true;
                 if (!$this->tokens->is(TokenType::Comma)) {
-                    $variadic = $this->parameter();
+                    $variadic = $this->parameter($withAnnotations, true);
                 } elseif ($this->tokens->next()->type !== TokenType::Name) {
                     $this->tokens->fail('named parameters must follow bare *', $token);
                 }
             } elseif ($this->tokens->accept(TokenType::DoubleStar)) {
-                $keywords = $this->parameter();
+                $keywords = $this->parameter($withAnnotations);
                 $this->tokens->accept(TokenType::Comma);
                 break;
             } else {
-                $parameter = $this->parameter();
+                $parameter = $this->parameter($withAnnotations);
                 $default = $this->tokens->accept(TokenType::Equal) ? $this->expression() : null;
                 if ($afterStar) {
                     $keywordOnly[] = $parameter;
@@ -786,11 +795,15 @@ final class ExpressionParser
         return new Arguments($positionalOnly, $positional, $variadic, $keywordOnly, $keywordDefaults, $keywords, $defaults);
     }
 
-    private function parameter(): Arg
+    private function parameter(bool $withAnnotation, bool $isVariadic = false): Arg
     {
         $name = $this->tokens->expectIdentifier();
+        $annotation = null;
+        if ($withAnnotation && $this->tokens->accept(TokenType::Colon)) {
+            $annotation = $isVariadic ? $this->starExpression() : $this->expression();
+        }
 
-        return new Arg($name->text, null, null, ...$this->tokens->span($name));
+        return new Arg($name->text, $annotation, null, ...$this->tokens->span($name));
     }
 
     /** False at a token that can only close or continue what came before, such as `)`, `=` or a line break. */

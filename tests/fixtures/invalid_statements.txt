@@ -285,3 +285,298 @@ d e
 import a
 from b import
 c
+---
+if a
+---
+if a:
+---
+if a:
+b
+---
+if a:
+    b
+  c
+---
+if: b
+---
+if a, b: c
+---
+if a: if b: c
+---
+if a = b: c
+---
+else: a
+---
+elif a: b
+---
+if a: b
+else: c
+elif d: e
+---
+if a: b
+else: c
+else: d
+---
+if a: b else: c
+---
+if *a: b
+---
+while: a
+---
+while a
+    b
+---
+while a: b
+elif c: d
+---
+for a: b
+---
+for a in: b
+---
+for a in b
+---
+for a() in b: c
+---
+for 1 in b: c
+---
+for a in b if c: d
+---
+for a b in c: d
+---
+for (a in b): c
+---
+for a in yield: b
+---
+async a
+---
+async def
+---
+async if a: b
+---
+async while a: b
+---
+async
+def a(): pass
+---
+with: a
+---
+with a
+---
+with a,: b
+---
+with a as: b
+---
+with a as b() : c
+---
+with a as 1: c
+---
+with a as b, : c
+---
+with (a as b) as c: d
+---
+with (a as b), c: d
+---
+with (a as b, c): d
+  e
+---
+with a := b: c
+---
+with (a as b c): d
+---
+with *a: b
+---
+with (a, *b as c): d
+---
+with a as b, c as d e: f
+---
+with (a := b as c): d
+---
+with yield: a
+---
+try: a
+---
+try:
+    a
+b
+---
+try: a
+else: b
+---
+try: a
+else: b
+finally: c
+---
+try: a
+finally: b
+except: c
+---
+try: a
+except b, c as d: e
+---
+try: a
+except b as c.d: e
+---
+try: a
+except: b
+except* c: d
+---
+try: a
+except* b: c
+except d: e
+---
+try: a
+except*: b
+---
+try: a
+except b: c
+else: d
+else: e
+---
+except a: b
+---
+finally: a
+---
+try a: b
+---
+class
+---
+class A
+---
+class A pass
+---
+class 1: pass
+---
+class A(: pass
+---
+class A(b for c in d): pass
+---
+class A(b=1, c): pass
+---
+class A[]: pass
+---
+class A.b: pass
+---
+class A() -> b: pass
+---
+class if: pass
+---
+class A:
+pass
+---
+class A:
+    pass
+   b
+---
+def
+---
+def a
+---
+def a:
+---
+def a()
+---
+def a() pass
+---
+def a(b c): pass
+---
+def a(b, b.c): pass
+---
+def a(1): pass
+---
+def a(b=1, c): pass
+---
+def a(/): pass
+---
+def a(/, b): pass
+---
+def a(b, /, c, /): pass
+---
+def a(*b, /): pass
+---
+def a(*): pass
+---
+def a(*,): pass
+---
+def a(*, **b): pass
+---
+def a(*b, *c): pass
+---
+def a(*b=1): pass
+---
+def a(**b, c): pass
+---
+def a(**b=1): pass
+---
+def a(**b, **c): pass
+---
+def a(**b, *c): pass
+---
+def a((b, c)): pass
+---
+def a(b: *c): pass
+---
+def a(**b: *c): pass
+---
+def a(b=): pass
+---
+def a(,): pass
+---
+def a() ->: pass
+---
+def a() -> *b: pass
+---
+def a() -> b, c: pass
+---
+def a.b(): pass
+---
+def if(): pass
+---
+def a(): def b(): pass
+---
+def a():
+    b
+        c
+---
+def a():
+# comment
+b
+---
+def a(): pass
+  b
+---
+@a
+---
+@a
+b
+---
+@a
+if b: c
+---
+@a def b(): pass
+---
+@
+def b(): pass
+---
+@a, b
+def c(): pass
+---
+@*a
+def b(): pass
+---
+@a
+async with b: c
+---
+@a
+@b
+---
+lambda: (yield) = 1
+---
+lambda a: b: c
+---
+lambda a: int: b
+---
+pass
+if a:
+    b
+    c() = 1
+d

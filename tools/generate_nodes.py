@@ -7,13 +7,9 @@ import os
 import re
 import sys
 
-GROUPS = ["stmt", "expr", "comprehension", "arguments", "arg", "keyword", "alias", "type_param"]
+GROUPS = ["stmt", "expr", "comprehension", "arguments", "arg", "keyword", "alias", "type_param", "withitem", "excepthandler"]
 ABSTRACT = {"stmt": "Stmt", "expr": "Expr", "type_param": "TypeParam"}
-PENDING = {
-    "FormattedValue", "Interpolation", "JoinedStr", "TemplateStr",
-    "FunctionDef", "AsyncFunctionDef", "ClassDef", "For", "AsyncFor", "While", "If", "With", "AsyncWith",
-    "Match", "Try", "TryStar",
-}
+PENDING = {"FormattedValue", "Interpolation", "JoinedStr", "TemplateStr", "Match"}
 # Optional in the ASDL only for trees built by hand: the parser always sets them.
 ALWAYS_SET = {"level", "is_lazy"}
 ENUMS = {
@@ -23,6 +19,7 @@ ENUMS = {
     "unaryop": "UnaryOperator",
     "cmpop": "ComparisonOperator",
 }
+JOINED_WORDS = {"withitem": "WithItem", "excepthandler": "ExceptHandler"}
 RESERVED = {"List", "Yield", "Global", "Try", "While", "For", "If", "Return", "Break", "Continue", "Match"}
 HEADER = "<?php\n\ndeclare(strict_types=1);\n\nnamespace RBorges\\PythonParser\\Node;\n\n"
 
@@ -30,6 +27,8 @@ HEADER = "<?php\n\ndeclare(strict_types=1);\n\nnamespace RBorges\\PythonParser\\
 def php_class(name):
     if name in ENUMS:
         return ENUMS[name]
+    if name in JOINED_WORDS:
+        return JOINED_WORDS[name]
     name = "".join(part[0].upper() + part[1:] for part in name.split("_"))
     return name + "_" if name in RESERVED else name
 

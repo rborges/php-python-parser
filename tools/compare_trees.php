@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Compares the parser with the trees written by oracle_expressions.py or oracle_statements.py.
+ * Compares the parser with the trees written by one of the oracle_*.py scripts.
  *
  * Usage: php tools/compare_trees.php expression|module build/oracle.jsonl [differences to show]
  */
@@ -32,14 +32,15 @@ $compared = $failed = $lines = 0;
 $seconds = 0.0;
 $kinds = [];
 while (($json = fgets($oracle)) !== false) {
-    /** @var array{code: string, tree: ?array<string, mixed>} $entry */
+    /** @var array{code?: string, path?: string, tree: ?array<string, mixed>} $entry */
     $entry = json_decode($json, true, 100_000, JSON_THROW_ON_ERROR);
     $compared++;
+    $code = $entry['code'] ?? (string) file_get_contents($entry['path'] ?? '');
     try {
         $startedAt = hrtime(true);
-        $tree = $parse($entry['code']);
+        $tree = $parse($code);
         $seconds += (hrtime(true) - $startedAt) / 1e9;
-        $lines += substr_count($entry['code'], "\n");
+        $lines += substr_count($code, "\n");
         $difference = $entry['tree'] === null
             ? 'accepted, but Python rejects it'
             : TreeComparator::difference($entry['tree'], NodeDumper::toArray($tree));
@@ -50,7 +51,7 @@ while (($json = fgets($oracle)) !== false) {
     $kinds += array_flip($matches[1]);
 
     if ($difference !== null && $failed++ < $show) {
-        echo substr($entry['code'], 0, 300), '    ', $difference, "\n";
+        echo $entry['path'] ?? substr($code, 0, 300), '    ', $difference, "\n";
     }
 }
 

@@ -15,7 +15,7 @@ Cada etapa é um PR com testes próprios.
    compreensões, `lambda`, ternário, `:=`, `await`, `yield`.
 2. **Instruções simples** (feita em 17/12/2026)**:** atribuições, anotações, `import` (inclusive `lazy`), `return`, `raise`, `assert`, `del`,
    `global`, `nonlocal`, `type`.
-3. **Blocos:** `def`, `class`, decorators, parâmetros (`/`, `*`, `**`), parâmetros de tipo, `if`, `for`, `while`,
+3. **Blocos** (feita em 17/12/2026)**:** `def`, `class`, decorators, parâmetros (`/`, `*`, `**`), parâmetros de tipo, `if`, `for`, `while`,
    `with`, `try`, `except*` e as formas `async`.
 4. **`match`** e todos os padrões.
 5. **f-strings e t-strings** como nós, com concatenação implícita.
@@ -75,6 +75,15 @@ recusar tudo o que o Python recusa.
 | Alteradas ao acaso (98.612 válidas e 181.336 inválidas) | 279.948 | 0 | – |
 
 Cada instrução foi lida sozinha, como um arquivo. Arquivos inteiros entram na comparação a partir da etapa 3.
+
+## Medições da etapa 3 (17/12/2026, mesmas condições)
+
+| Comparados | Quantidade | Diferentes | Linhas por segundo |
+|---|---|---|---|
+| Arquivos inteiros da biblioteca padrão do Python 3.15.3 e fixtures | 418 | 0 | 101 mil |
+| Blocos alterados ao acaso (4.795 válidos e 29.537 inválidos) | 34.332 | 0 | – |
+
+Ficaram de fora 285 arquivos com f-strings, 2 com `match` e 1 com nome normalizado (NFKC).
 
 ## Fora do escopo
 

@@ -26,7 +26,7 @@ final class TokenStream
 
     public Token $current;
 
-    /** Last token consumed; the end of the node being built. */
+    /** Last token consumed, except line breaks and indentation; the end of the node being built. */
     public Token $previous;
 
     /** @var non-empty-list<Token> */
@@ -49,16 +49,41 @@ final class TokenStream
 
     public function advance(): Token
     {
-        $this->previous = $this->current;
+        $token = $this->current;
+        if ($token->type !== TokenType::Newline && $token->type !== TokenType::Indent && $token->type !== TokenType::Dedent) {
+            $this->previous = $token;
+        }
         $this->index++;
-        $this->current = $this->tokens[$this->index] ?? $this->current;
+        $this->current = $this->tokens[$this->index] ?? $token;
 
-        return $this->previous;
+        return $token;
     }
 
     public function next(): Token
     {
         return $this->tokens[$this->index + 1] ?? $this->current;
+    }
+
+    /** Whether the parentheses that open here have, at their own level, an `as` or a `:=`. */
+    public function parenthesesContain(string $text): bool
+    {
+        $depth = 0;
+        for ($index = $this->index; isset($this->tokens[$index]); $index++) {
+            $token = $this->tokens[$index];
+            $depth += match ($token->type) {
+                TokenType::Lpar, TokenType::Lsqb, TokenType::LBrace => 1,
+                TokenType::Rpar, TokenType::Rsqb, TokenType::RBrace => -1,
+                default => 0,
+            };
+            if ($depth === 0) {
+                return false;
+            }
+            if ($depth === 1 && $token->text === $text && ($token->type === TokenType::Name || $token->type === TokenType::ColonEqual)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function is(TokenType $type): bool
@@ -138,6 +163,9 @@ final class TokenStream
     public function fail(string $reason = 'invalid syntax', ?Token $at = null): never
     {
         $at ??= $this->current;
+        if ($at->type === TokenType::EndMarker) {
+            throw new SyntaxError($reason, $this->previous->endLine, $this->previous->endColumn);
+        }
 
         throw new SyntaxError($reason, $at->line, $at->column);
     }

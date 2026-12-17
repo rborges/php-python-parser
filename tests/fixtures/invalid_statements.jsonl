@@ -137,3 +137,127 @@
 {"code": "a\nb = 1\nc() = 2\nd", "line": 3}
 {"code": "a = (\n    b,\n    c\n\nd e", "line": 1}
 {"code": "import a\nfrom b import\nc", "line": 2}
+{"code": "if a", "line": 1}
+{"code": "if a:", "line": 1}
+{"code": "if a:\nb", "line": 2}
+{"code": "if a:\n    b\n  c", "line": 3}
+{"code": "if: b", "line": 1}
+{"code": "if a, b: c", "line": 1}
+{"code": "if a: if b: c", "line": 1}
+{"code": "if a = b: c", "line": 1}
+{"code": "else: a", "line": 1}
+{"code": "elif a: b", "line": 1}
+{"code": "if a: b\nelse: c\nelif d: e", "line": 3}
+{"code": "if a: b\nelse: c\nelse: d", "line": 3}
+{"code": "if a: b else: c", "line": 1}
+{"code": "if *a: b", "line": 1}
+{"code": "while: a", "line": 1}
+{"code": "while a\n    b", "line": 1}
+{"code": "while a: b\nelif c: d", "line": 2}
+{"code": "for a: b", "line": 1}
+{"code": "for a in: b", "line": 1}
+{"code": "for a in b", "line": 1}
+{"code": "for a() in b: c", "line": 1}
+{"code": "for 1 in b: c", "line": 1}
+{"code": "for a in b if c: d", "line": 1}
+{"code": "for a b in c: d", "line": 1}
+{"code": "for (a in b): c", "line": 1}
+{"code": "for a in yield: b", "line": 1}
+{"code": "async a", "line": 1}
+{"code": "async def", "line": 1}
+{"code": "async if a: b", "line": 1}
+{"code": "async while a: b", "line": 1}
+{"code": "async\ndef a(): pass", "line": 1}
+{"code": "with: a", "line": 1}
+{"code": "with a", "line": 1}
+{"code": "with a,: b", "line": 1}
+{"code": "with a as: b", "line": 1}
+{"code": "with a as b() : c", "line": 1}
+{"code": "with a as 1: c", "line": 1}
+{"code": "with a as b, : c", "line": 1}
+{"code": "with (a as b) as c: d", "line": 1}
+{"code": "with (a as b), c: d", "line": 1}
+{"code": "with (a as b, c): d\n  e", "line": 2}
+{"code": "with a := b: c", "line": 1}
+{"code": "with (a as b c): d", "line": 1}
+{"code": "with *a: b", "line": 1}
+{"code": "with (a, *b as c): d", "line": 1}
+{"code": "with a as b, c as d e: f", "line": 1}
+{"code": "with (a := b as c): d", "line": 1}
+{"code": "with yield: a", "line": 1}
+{"code": "try: a", "line": 1}
+{"code": "try:\n    a\nb", "line": 3}
+{"code": "try: a\nelse: b", "line": 2}
+{"code": "try: a\nelse: b\nfinally: c", "line": 2}
+{"code": "try: a\nfinally: b\nexcept: c", "line": 3}
+{"code": "try: a\nexcept b, c as d: e", "line": 2}
+{"code": "try: a\nexcept b as c.d: e", "line": 2}
+{"code": "try: a\nexcept: b\nexcept* c: d", "line": 3}
+{"code": "try: a\nexcept* b: c\nexcept d: e", "line": 3}
+{"code": "try: a\nexcept*: b", "line": 2}
+{"code": "try: a\nexcept b: c\nelse: d\nelse: e", "line": 4}
+{"code": "except a: b", "line": 1}
+{"code": "finally: a", "line": 1}
+{"code": "try a: b", "line": 1}
+{"code": "class", "line": 1}
+{"code": "class A", "line": 1}
+{"code": "class A pass", "line": 1}
+{"code": "class 1: pass", "line": 1}
+{"code": "class A(: pass", "line": 1}
+{"code": "class A(b for c in d): pass", "line": 1}
+{"code": "class A(b=1, c): pass", "line": 1}
+{"code": "class A[]: pass", "line": 1}
+{"code": "class A.b: pass", "line": 1}
+{"code": "class A() -> b: pass", "line": 1}
+{"code": "class if: pass", "line": 1}
+{"code": "class A:\npass", "line": 2}
+{"code": "class A:\n    pass\n   b", "line": 3}
+{"code": "def", "line": 1}
+{"code": "def a", "line": 1}
+{"code": "def a:", "line": 1}
+{"code": "def a()", "line": 1}
+{"code": "def a() pass", "line": 1}
+{"code": "def a(b c): pass", "line": 1}
+{"code": "def a(b, b.c): pass", "line": 1}
+{"code": "def a(1): pass", "line": 1}
+{"code": "def a(b=1, c): pass", "line": 1}
+{"code": "def a(/): pass", "line": 1}
+{"code": "def a(/, b): pass", "line": 1}
+{"code": "def a(b, /, c, /): pass", "line": 1}
+{"code": "def a(*b, /): pass", "line": 1}
+{"code": "def a(*): pass", "line": 1}
+{"code": "def a(*,): pass", "line": 1}
+{"code": "def a(*, **b): pass", "line": 1}
+{"code": "def a(*b, *c): pass", "line": 1}
+{"code": "def a(*b=1): pass", "line": 1}
+{"code": "def a(**b, c): pass", "line": 1}
+{"code": "def a(**b=1): pass", "line": 1}
+{"code": "def a(**b, **c): pass", "line": 1}
+{"code": "def a(**b, *c): pass", "line": 1}
+{"code": "def a((b, c)): pass", "line": 1}
+{"code": "def a(b: *c): pass", "line": 1}
+{"code": "def a(**b: *c): pass", "line": 1}
+{"code": "def a(b=): pass", "line": 1}
+{"code": "def a(,): pass", "line": 1}
+{"code": "def a() ->: pass", "line": 1}
+{"code": "def a() -> *b: pass", "line": 1}
+{"code": "def a() -> b, c: pass", "line": 1}
+{"code": "def a.b(): pass", "line": 1}
+{"code": "def if(): pass", "line": 1}
+{"code": "def a(): def b(): pass", "line": 1}
+{"code": "def a():\n    b\n        c", "line": 3}
+{"code": "def a():\n# comment\nb", "line": 3}
+{"code": "def a(): pass\n  b", "line": 2}
+{"code": "@a", "line": 1}
+{"code": "@a\nb", "line": 2}
+{"code": "@a\nif b: c", "line": 2}
+{"code": "@a def b(): pass", "line": 1}
+{"code": "@\ndef b(): pass", "line": 1}
+{"code": "@a, b\ndef c(): pass", "line": 1}
+{"code": "@*a\ndef b(): pass", "line": 1}
+{"code": "@a\nasync with b: c", "line": 2}
+{"code": "@a\n@b", "line": 2}
+{"code": "lambda: (yield) = 1", "line": 1}
+{"code": "lambda a: b: c", "line": 1}
+{"code": "lambda a: int: b", "line": 1}
+{"code": "pass\nif a:\n    b\n    c() = 1\nd", "line": 4}

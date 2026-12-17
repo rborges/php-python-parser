@@ -4,67 +4,43 @@ declare(strict_types=1);
 
 namespace RBorges\PythonParser\Internal;
 
-use RBorges\PythonParser\Node\Alias;
-use RBorges\PythonParser\Node\AnnAssign;
-use RBorges\PythonParser\Node\Assert;
-use RBorges\PythonParser\Node\Assign;
-use RBorges\PythonParser\Node\Attribute;
-use RBorges\PythonParser\Node\AugAssign;
-use RBorges\PythonParser\Node\BinaryOperator;
-use RBorges\PythonParser\Node\Break_;
-use RBorges\PythonParser\Node\Call;
-use RBorges\PythonParser\Node\Continue_;
-use RBorges\PythonParser\Node\Delete;
+use RBorges\PythonParser\Node\AsyncFor;
+use RBorges\PythonParser\Node\AsyncFunctionDef;
+use RBorges\PythonParser\Node\AsyncWith;
+use RBorges\PythonParser\Node\ClassDef;
+use RBorges\PythonParser\Node\ExceptHandler;
 use RBorges\PythonParser\Node\Expr;
-use RBorges\PythonParser\Node\ExprContext;
-use RBorges\PythonParser\Node\ExprStmt;
-use RBorges\PythonParser\Node\Global_;
-use RBorges\PythonParser\Node\Import;
-use RBorges\PythonParser\Node\ImportFrom;
+use RBorges\PythonParser\Node\For_;
+use RBorges\PythonParser\Node\FunctionDef;
+use RBorges\PythonParser\Node\If_;
 use RBorges\PythonParser\Node\Module;
-use RBorges\PythonParser\Node\Name;
-use RBorges\PythonParser\Node\Nonlocal;
-use RBorges\PythonParser\Node\ParamSpec;
-use RBorges\PythonParser\Node\Pass;
-use RBorges\PythonParser\Node\Raise;
-use RBorges\PythonParser\Node\Return_;
+use RBorges\PythonParser\Node\Starred;
 use RBorges\PythonParser\Node\Stmt;
-use RBorges\PythonParser\Node\Subscript;
-use RBorges\PythonParser\Node\TypeAlias;
+use RBorges\PythonParser\Node\Try_;
+use RBorges\PythonParser\Node\TryStar;
+use RBorges\PythonParser\Node\Tuple;
 use RBorges\PythonParser\Node\TypeParam;
-use RBorges\PythonParser\Node\TypeVar;
-use RBorges\PythonParser\Node\TypeVarTuple;
+use RBorges\PythonParser\Node\While_;
+use RBorges\PythonParser\Node\With;
+use RBorges\PythonParser\Node\WithItem;
 use RBorges\PythonParser\Token;
 use RBorges\PythonParser\TokenType;
 
 /**
- * Recursive descent over the statement rules of CPython's Grammar/python.gram.
+ * Recursive descent over the file, the blocks and the compound statements of CPython's Grammar/python.gram.
  *
  * @internal
  */
 final class StatementParser
 {
-    private const array AUGMENTED = [
-        '+=' => BinaryOperator::Add,
-        '-=' => BinaryOperator::Sub,
-        '*=' => BinaryOperator::Mult,
-        '@=' => BinaryOperator::MatMult,
-        '/=' => BinaryOperator::Div,
-        '%=' => BinaryOperator::Mod,
-        '&=' => BinaryOperator::BitAnd,
-        '|=' => BinaryOperator::BitOr,
-        '^=' => BinaryOperator::BitXor,
-        '<<=' => BinaryOperator::LShift,
-        '>>=' => BinaryOperator::RShift,
-        '**=' => BinaryOperator::Pow,
-        '//=' => BinaryOperator::FloorDiv,
-    ];
-
     private readonly ExpressionParser $expressions;
+
+    private readonly SimpleStatementParser $simple;
 
     public function __construct(private readonly TokenStream $tokens)
     {
         $this->expressions = new ExpressionParser($tokens);
+        $this->simple = new SimpleStatementParser($tokens, $this->expressions);
     }
 
     public function module(): Module
@@ -77,316 +53,264 @@ final class StatementParser
         return new Module($body);
     }
 
-    /** @return non-empty-list<Stmt> */
+    /** @return non-empty-list<Stmt> One compound statement, or the simple statements of one line. */
     private function statement(): array
     {
-        if ($this->tokens->is(TokenType::Indent)) {
+        $start = $this->tokens->current;
+        $compound = match ($start->text) {
+            'def' => $this->function($start, []),
+            'class' => $this->class($start, []),
+            '@' => $this->decorated(),
+            'if' => $this->if($start),
+            'for' => $this->for($start),
+            'while' => $this->while($start),
+            'with' => $this->with($start),
+            'try' => $this->try($start),
+            'async' => $this->async($start),
+            default => null,
+        };
+        if ($compound !== null) {
+            return [$compound];
+        }
+        if ($start->type === TokenType::Indent) {
             $this->tokens->fail('unexpected indent');
         }
 
-        return $this->simpleStatements();
+        return $this->simple->statements();
     }
 
-    /**
-     * The statements of one line, separated by `;`.
-     *
-     * @return non-empty-list<Stmt>
-     */
-    private function simpleStatements(): array
+    /** @return non-empty-list<Stmt> */
+    private function block(): array
     {
-        $statements = [];
-        do {
-            $statements[] = $this->simpleStatement();
-        } while ($this->tokens->accept(TokenType::Semi) && !$this->tokens->is(TokenType::Newline));
-        $this->tokens->expect(TokenType::Newline);
+        $this->tokens->expect(TokenType::Colon);
+        if (!$this->tokens->accept(TokenType::Newline)) {
+            return $this->simple->statements();
+        }
+        if (!$this->tokens->accept(TokenType::Indent)) {
+            $this->tokens->fail('expected an indented block');
+        }
 
-        return $statements;
+        $body = $this->statement();
+        while (!$this->tokens->accept(TokenType::Dedent)) {
+            array_push($body, ...$this->statement());
+        }
+
+        return $body;
     }
 
-    private function simpleStatement(): Stmt
+    /** @return list<Stmt> */
+    private function optionalBlock(string $keyword): array
     {
+        return $this->tokens->acceptKeyword($keyword) ? $this->block() : [];
+    }
+
+    private function decorated(): Stmt
+    {
+        $decorators = [];
+        while ($this->tokens->accept(TokenType::At)) {
+            $decorators[] = $this->expressions->namedExpression();
+            $this->tokens->expect(TokenType::Newline);
+        }
+
         $start = $this->tokens->current;
 
         return match ($start->text) {
-            'import' => $this->import($start, 0),
-            'from' => $this->importFrom($start, 0),
-            'return' => $this->return($start),
-            'raise' => $this->raise($start),
-            'assert' => $this->assert($start),
-            'del' => $this->delete($start),
-            'global' => new Global_($this->names(), ...$this->tokens->span($start)),
-            'nonlocal' => new Nonlocal($this->names(), ...$this->tokens->span($start)),
-            'pass' => new Pass(...$this->keyword()),
-            'break' => new Break_(...$this->keyword()),
-            'continue' => new Continue_(...$this->keyword()),
-            'lazy' => $this->lazyImport($start) ?? $this->expressionOrAssignment($start),
-            'type' => $this->tokens->nextIsIdentifier() ? $this->typeAlias($start) : $this->expressionOrAssignment($start),
-            default => $this->expressionOrAssignment($start),
+            'class' => $this->class($start, $decorators),
+            'def' => $this->function($start, $decorators),
+            'async' => $this->async($start, $decorators),
+            default => $this->tokens->fail('expected a function or a class after the decorators'),
         };
     }
 
-    /** @return array{int, int, int, int} */
-    private function keyword(): array
-    {
-        return $this->tokens->span($this->tokens->advance());
-    }
-
-    private function expressionOrAssignment(Token $start): Stmt
-    {
-        $expression = $this->yieldOrStarExpressions();
-        if ($this->tokens->is(TokenType::Equal)) {
-            return $this->assignment($start, $expression);
-        }
-        if ($this->tokens->is(TokenType::Colon)) {
-            return $this->annotatedAssignment($start, $expression);
-        }
-
-        $operator = self::AUGMENTED[$this->tokens->current->text] ?? null;
-        if ($operator === null) {
-            return new ExprStmt($expression, ...$this->tokens->span($start));
-        }
-        $target = $this->singleTarget($expression, $start);
-        $this->tokens->advance();
-
-        return new AugAssign($target, $operator, $this->yieldOrStarExpressions(), ...$this->tokens->span($start));
-    }
-
-    private function yieldOrStarExpressions(): Expr
-    {
-        return $this->tokens->isKeyword('yield') ? $this->expressions->yieldExpression() : $this->expressions->starExpressions();
-    }
-
-    private function assignment(Token $start, Expr $value): Assign
-    {
-        $targets = [];
-        $valueStart = $start;
-        while ($this->tokens->is(TokenType::Equal)) {
-            $targets[] = $this->expressions->asTarget($value, ExprContext::Store, $valueStart);
-            $this->tokens->advance();
-            $valueStart = $this->tokens->current;
-            $value = $this->yieldOrStarExpressions();
-        }
-
-        return new Assign($targets, $value, null, ...$this->tokens->span($start));
-    }
-
-    private function annotatedAssignment(Token $start, Expr $expression): AnnAssign
-    {
-        $target = $this->singleTarget($expression, $start);
-        if ($this->startsWithTargetInParentheses($target, $start)) {
-            $this->tokens->fail('illegal target for annotation', $start);
-        }
-        $this->tokens->advance();
-        $annotation = $this->expressions->expression();
-        $value = $this->tokens->accept(TokenType::Equal) ? $this->yieldOrStarExpressions() : null;
-        $isSimple = $target instanceof Name && $start->type === TokenType::Name;
-
-        return new AnnAssign($target, $annotation, $value, (int) $isSimple, ...$this->tokens->span($start));
-    }
-
-    /** `(a).b: int` is an error in Python: its grammar takes `(a)` as the whole target and does not go back. */
-    private function startsWithTargetInParentheses(Expr $target, Token $start): bool
-    {
-        if ($start->type !== TokenType::Lpar) {
-            return false;
-        }
-        $startsHere = static fn (Expr $node): bool => $node->lineno === $start->line && $node->col_offset === $start->column;
-        $first = $target;
-        while ($startsHere($first) && ($first instanceof Attribute || $first instanceof Subscript || $first instanceof Call)) {
-            $first = $first instanceof Call ? $first->func : $first->value;
-        }
-
-        return $first !== $target && !$startsHere($first)
-            && ($first instanceof Name || $first instanceof Attribute || $first instanceof Subscript);
-    }
-
-    /** `single_target`: the only targets that take an annotation or an operator such as `+=`. */
-    private function singleTarget(Expr $expression, Token $start): Expr
-    {
-        if (!$expression instanceof Name && !$expression instanceof Attribute && !$expression instanceof Subscript) {
-            $this->tokens->fail('only a name, an attribute or a subscript can be the target here', $start);
-        }
-
-        return $this->expressions->asTarget($expression, ExprContext::Store, $start);
-    }
-
-    private function return(Token $start): Return_
+    /** @param list<Expr> $decorators */
+    private function async(Token $start, array $decorators = []): Stmt
     {
         $this->tokens->advance();
-        $value = $this->expressions->startsExpression() ? $this->expressions->starExpressions() : null;
+        $keyword = $this->tokens->current->text;
 
-        return new Return_($value, ...$this->tokens->span($start));
+        return match (true) {
+            $keyword === 'def' => $this->function($start, $decorators),
+            $keyword === 'for' && $decorators === [] => $this->for($start),
+            $keyword === 'with' && $decorators === [] => $this->with($start),
+            default => $this->tokens->fail(),
+        };
     }
 
-    private function raise(Token $start): Raise
+    /** @param list<Expr> $decorators */
+    private function function(Token $start, array $decorators): FunctionDef|AsyncFunctionDef
     {
-        $this->tokens->advance();
-        if (!$this->expressions->startsExpression()) {
-            return new Raise(null, null, ...$this->tokens->span($start));
-        }
-        $exception = $this->expressions->expression();
-        $cause = $this->tokens->acceptKeyword('from') ? $this->expressions->expression() : null;
-
-        return new Raise($exception, $cause, ...$this->tokens->span($start));
-    }
-
-    private function assert(Token $start): Assert
-    {
-        $this->tokens->advance();
-        $test = $this->expressions->expression();
-        $message = $this->tokens->accept(TokenType::Comma) ? $this->expressions->expression() : null;
-
-        return new Assert($test, $message, ...$this->tokens->span($start));
-    }
-
-    private function delete(Token $start): Delete
-    {
-        $this->tokens->advance();
-        $targets = [];
-        do {
-            $first = $this->tokens->current;
-            $targets[] = $this->expressions->asTarget($this->expressions->expression(), ExprContext::Del, $first);
-        } while ($this->tokens->accept(TokenType::Comma) && $this->expressions->startsExpression());
-
-        return new Delete($targets, ...$this->tokens->span($start));
-    }
-
-    /** @return non-empty-list<string> The names after `global` or `nonlocal`. */
-    private function names(): array
-    {
-        $names = [];
-        do {
-            $this->tokens->advance();
-            $names[] = $this->tokens->expectIdentifier()->text;
-        } while ($this->tokens->is(TokenType::Comma));
-
-        return $names;
-    }
-
-    /** Null when `lazy` is an ordinary name. */
-    private function lazyImport(Token $start): Import|ImportFrom|null
-    {
-        $next = $this->tokens->next()->text;
-        if ($next !== 'import' && $next !== 'from') {
-            return null;
-        }
-        $this->tokens->advance();
-
-        return $next === 'import' ? $this->import($start, 1) : $this->importFrom($start, 1);
-    }
-
-    private function import(Token $start, int $isLazy): Import
-    {
-        $names = [];
-        do {
-            $this->tokens->advance();
-            $first = $this->tokens->current;
-            $name = $this->dottedName();
-            $names[] = new Alias($name, $this->alternativeName(), ...$this->tokens->span($first));
-        } while ($this->tokens->is(TokenType::Comma));
-
-        return new Import($names, $isLazy, ...$this->tokens->span($start));
-    }
-
-    private function importFrom(Token $start, int $isLazy): ImportFrom
-    {
-        $this->tokens->advance();
-        $level = 0;
-        while ($this->tokens->is(TokenType::Dot) || $this->tokens->is(TokenType::Ellipsis)) {
-            $level += strlen($this->tokens->advance()->text);
-        }
-        $module = $level > 0 && $this->tokens->isKeyword('import') ? null : $this->dottedName();
-        if ($isLazy === 1 && $level === 0 && $module === '__future__') {
-            $this->tokens->fail('lazy from __future__ import is not allowed', $start);
-        }
-        $this->tokens->expectKeyword('import');
-
-        return new ImportFrom($module, $this->importedNames(), $level, $isLazy, ...$this->tokens->span($start));
-    }
-
-    /** @return non-empty-list<Alias> */
-    private function importedNames(): array
-    {
-        $first = $this->tokens->current;
-        if ($this->tokens->accept(TokenType::Star)) {
-            return [new Alias('*', null, ...$this->tokens->span($first))];
-        }
-
-        $isParenthesized = $this->tokens->accept(TokenType::Lpar);
-        $names = [];
-        do {
-            $name = $this->tokens->expectIdentifier();
-            $names[] = new Alias($name->text, $this->alternativeName(), ...$this->tokens->span($name));
-        } while ($this->tokens->accept(TokenType::Comma) && !($isParenthesized && $this->tokens->is(TokenType::Rpar)));
-        if ($isParenthesized) {
-            $this->tokens->expect(TokenType::Rpar);
-        }
-
-        return $names;
-    }
-
-    private function dottedName(): string
-    {
+        $this->tokens->expectKeyword('def');
         $name = $this->tokens->expectIdentifier()->text;
-        while ($this->tokens->accept(TokenType::Dot)) {
-            $name .= '.' . $this->tokens->expectIdentifier()->text;
-        }
+        $typeParameters = $this->typeParameters();
+        $this->tokens->expect(TokenType::Lpar);
+        $parameters = $this->expressions->parameters(TokenType::Rpar, true);
+        $this->tokens->expect(TokenType::Rpar);
+        $returns = $this->tokens->accept(TokenType::RArrow) ? $this->expressions->expression() : null;
+        $body = $this->block();
+        $class = $start->text === 'async' ? AsyncFunctionDef::class : FunctionDef::class;
 
-        return $name;
+        return new $class($name, $parameters, $body, $decorators, $returns, null, $typeParameters, ...$this->tokens->span($start));
     }
 
-    /** The name after `as`, if there is one. */
-    private function alternativeName(): ?string
-    {
-        return $this->tokens->acceptKeyword('as') ? $this->tokens->expectIdentifier()->text : null;
-    }
-
-    private function typeAlias(Token $start): TypeAlias
+    /** @param list<Expr> $decorators */
+    private function class(Token $start, array $decorators): ClassDef
     {
         $this->tokens->advance();
-        $token = $this->tokens->advance();
-        $name = new Name($token->text, ExprContext::Store, ...$this->tokens->span($token));
-        $parameters = $this->tokens->is(TokenType::Lsqb) ? $this->typeParameters() : [];
-        $this->tokens->expect(TokenType::Equal);
+        $name = $this->tokens->expectIdentifier()->text;
+        $typeParameters = $this->typeParameters();
+        [$bases, $keywords] = $this->tokens->is(TokenType::Lpar) ? $this->expressions->callArguments(allowsGenerator: false) : [[], []];
 
-        return new TypeAlias($name, $parameters, $this->expressions->expression(), ...$this->tokens->span($start));
+        return new ClassDef($name, $bases, $keywords, $this->block(), $decorators, $typeParameters, ...$this->tokens->span($start));
     }
 
-    /** @return non-empty-list<TypeParam> */
+    /** @return list<TypeParam> */
     private function typeParameters(): array
     {
-        $this->tokens->expect(TokenType::Lsqb);
-        $parameters = [];
+        return $this->tokens->is(TokenType::Lsqb) ? $this->simple->typeParameters() : [];
+    }
+
+    /** An `elif` is an `if` alone in the `else` of the one before. */
+    private function if(Token $start): If_
+    {
+        $this->tokens->advance();
+        $test = $this->expressions->namedExpression();
+        $body = $this->block();
+        $else = $this->tokens->isKeyword('elif') ? [$this->if($this->tokens->current)] : $this->optionalBlock('else');
+
+        return new If_($test, $body, $else, ...$this->tokens->span($start));
+    }
+
+    private function while(Token $start): While_
+    {
+        $this->tokens->advance();
+        $test = $this->expressions->namedExpression();
+
+        return new While_($test, $this->block(), $this->optionalBlock('else'), ...$this->tokens->span($start));
+    }
+
+    private function for(Token $start): For_|AsyncFor
+    {
+        $this->tokens->expectKeyword('for');
+        $target = $this->expressions->starTargets();
+        $this->tokens->expectKeyword('in');
+        $iterable = $this->expressions->starExpressions();
+        $body = $this->block();
+        $else = $this->optionalBlock('else');
+        $class = $start->text === 'async' ? AsyncFor::class : For_::class;
+
+        return new $class($target, $iterable, $body, $else, null, ...$this->tokens->span($start));
+    }
+
+    private function with(Token $start): With|AsyncWith
+    {
+        $this->tokens->expectKeyword('with');
+        $items = $this->withItems();
+        $body = $this->block();
+        $class = $start->text === 'async' ? AsyncWith::class : With::class;
+
+        return new $class($items, $body, null, ...$this->tokens->span($start));
+    }
+
+    /** @return non-empty-list<WithItem> */
+    private function withItems(): array
+    {
+        $open = $this->tokens->current;
+        $isParenthesized = $open->type === TokenType::Lpar;
+        if ($isParenthesized && $this->tokens->parenthesesContain('as')) {
+            $this->tokens->advance();
+            $items = [];
+            do {
+                $items[] = $this->withItem();
+            } while ($this->tokens->accept(TokenType::Comma) && !$this->tokens->is(TokenType::Rpar));
+            $this->tokens->expect(TokenType::Rpar);
+
+            return $items;
+        }
+
+        $isTuple = $isParenthesized && $this->tokens->parenthesesContain(':=');
+        $items = [];
         do {
-            $parameters[] = $this->typeParameter();
-        } while ($this->tokens->accept(TokenType::Comma) && !$this->tokens->is(TokenType::Rsqb));
-        $this->tokens->expect(TokenType::Rsqb);
+            $items[] = $this->withItem();
+        } while ($this->tokens->accept(TokenType::Comma));
 
-        return $parameters;
+        return count($items) === 1 && !$isTuple ? $this->itemsInParentheses($items[0], $open) : $items;
     }
 
-    private function typeParameter(): TypeParam
+    private function withItem(): WithItem
     {
-        $start = $this->tokens->current;
-        if ($this->tokens->accept(TokenType::DoubleStar)) {
-            $name = $this->tokens->expectIdentifier()->text;
+        $context = $this->expressions->expression();
 
-            return new ParamSpec($name, $this->typeDefault($this->expressions->expression(...)), ...$this->tokens->span($start));
-        }
-        if ($this->tokens->accept(TokenType::Star)) {
-            $name = $this->tokens->expectIdentifier()->text;
-
-            return new TypeVarTuple($name, $this->typeDefault($this->expressions->starExpression(...)), ...$this->tokens->span($start));
-        }
-        $name = $this->tokens->expectIdentifier()->text;
-        $bound = $this->tokens->accept(TokenType::Colon) ? $this->expressions->expression() : null;
-
-        return new TypeVar($name, $bound, $this->typeDefault($this->expressions->expression(...)), ...$this->tokens->span($start));
+        return new WithItem($context, $this->tokens->acceptKeyword('as') ? $this->expressions->starTarget() : null);
     }
 
-    /** @param callable(): Expr $value */
-    private function typeDefault(callable $value): ?Expr
+    /**
+     * In `with (a, b):` there are two items, not one tuple, unless what is inside could only be a tuple.
+     *
+     * @return non-empty-list<WithItem>
+     */
+    private function itemsInParentheses(WithItem $item, Token $open): array
     {
-        return $this->tokens->accept(TokenType::Equal) ? $value() : null;
+        $tuple = $item->context_expr;
+        if (
+            $item->optional_vars !== null || !$tuple instanceof Tuple || $tuple->elts === []
+            || $tuple->lineno !== $open->line || $tuple->col_offset !== $open->column
+        ) {
+            return [$item];
+        }
+
+        $items = [];
+        foreach ($tuple->elts as $element) {
+            if ($element instanceof Starred) {
+                return [$item];
+            }
+            $items[] = new WithItem($element, null);
+        }
+
+        return $items;
+    }
+
+    private function try(Token $start): Try_|TryStar
+    {
+        $this->tokens->advance();
+        $body = $this->block();
+        $handlers = [];
+        $isStar = false;
+        while ($this->tokens->isKeyword('except')) {
+            $hasStar = $this->tokens->next()->type === TokenType::Star;
+            if ($handlers !== [] && $hasStar !== $isStar) {
+                $this->tokens->fail("cannot have both 'except' and 'except*' on the same 'try'");
+            }
+            $isStar = $hasStar;
+            $handlers[] = $this->exceptHandler($isStar);
+        }
+        $else = $handlers === [] ? [] : $this->optionalBlock('else');
+        if ($handlers === [] && !$this->tokens->isKeyword('finally')) {
+            $this->tokens->fail("expected 'except' or 'finally' block");
+        }
+        $finally = $this->optionalBlock('finally');
+        $class = $isStar ? TryStar::class : Try_::class;
+
+        return new $class($body, $handlers, $else, $finally, ...$this->tokens->span($start));
+    }
+
+    private function exceptHandler(bool $isStar): ExceptHandler
+    {
+        $start = $this->tokens->advance();
+        if ($isStar) {
+            $this->tokens->advance();
+        }
+
+        $type = $name = null;
+        if ($isStar || !$this->tokens->is(TokenType::Colon)) {
+            $first = $this->tokens->current;
+            $type = $this->expressions->expression();
+            if ($this->tokens->is(TokenType::Comma)) {
+                $type = $this->expressions->remainingExpressions($first, $type);
+            } elseif ($this->tokens->acceptKeyword('as')) {
+                $name = $this->tokens->expectIdentifier()->text;
+            }
+        }
+
+        return new ExceptHandler($type, $name, $this->block(), ...$this->tokens->span($start));
     }
 }
