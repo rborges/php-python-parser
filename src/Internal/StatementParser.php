@@ -25,6 +25,7 @@ use RBorges\PythonParser\Node\TypeParam;
 use RBorges\PythonParser\Node\While_;
 use RBorges\PythonParser\Node\With;
 use RBorges\PythonParser\Node\WithItem;
+use RBorges\PythonParser\SyntaxError;
 use RBorges\PythonParser\Token;
 use RBorges\PythonParser\TokenType;
 
@@ -41,7 +42,10 @@ final class StatementParser
 
     private readonly PatternParser $patterns;
 
-    public function __construct(private readonly TokenStream $tokens)
+    /** @var list<SyntaxError> Errors found in tolerant mode. */
+    public array $errors = [];
+
+    public function __construct(private readonly TokenStream $tokens, private readonly bool $isTolerant = false)
     {
         $this->expressions = new ExpressionParser($tokens);
         $this->simple = new SimpleStatementParser($tokens, $this->expressions);
@@ -52,10 +56,29 @@ final class StatementParser
     {
         $body = [];
         while (!$this->tokens->is(TokenType::EndMarker)) {
-            array_push($body, ...$this->statement());
+            array_push($body, ...$this->statementOrError());
         }
 
         return new Module($body);
+    }
+
+    /** @return list<Stmt> In tolerant mode, none when the statement has an error. */
+    private function statementOrError(): array
+    {
+        if (!$this->isTolerant) {
+            return $this->statement();
+        }
+
+        $position = $this->tokens->position();
+        try {
+            return $this->statement();
+        } catch (SyntaxError $error) {
+            $this->errors[] = $error;
+            $this->expressions->reset();
+            $this->tokens->skipStatement($position);
+
+            return [];
+        }
     }
 
     /** @return non-empty-list<Stmt> One compound statement, or the simple statements of one line. */
@@ -85,7 +108,7 @@ final class StatementParser
         return $this->simple->statements();
     }
 
-    /** @return non-empty-list<Stmt> */
+    /** @return list<Stmt> Empty only in tolerant mode, when every statement has an error. */
     private function block(): array
     {
         $this->tokens->expect(TokenType::Colon);
@@ -96,9 +119,9 @@ final class StatementParser
             $this->tokens->fail('expected an indented block');
         }
 
-        $body = $this->statement();
+        $body = [];
         while (!$this->tokens->accept(TokenType::Dedent)) {
-            array_push($body, ...$this->statement());
+            array_push($body, ...$this->statementOrError());
         }
 
         return $body;

@@ -24,6 +24,9 @@ final class TokenStream
         'return' => true, 'try' => true, 'while' => true, 'with' => true, 'yield' => true,
     ];
 
+    /** Keywords that continue a compound statement after one of its blocks. */
+    private const array CLAUSES = ['elif', 'else', 'except', 'finally'];
+
     public Token $current;
 
     /** Last token consumed, except line breaks and indentation; the end of the node being built. */
@@ -60,6 +63,42 @@ final class TokenStream
         $this->current = $this->tokens[$this->index] ?? $token;
 
         return $token;
+    }
+
+    public function position(): int
+    {
+        return $this->index;
+    }
+
+    /** Goes back to the start of a statement and past it, with its decorators, its block and clauses such as `else`. */
+    public function skipStatement(int $position): void
+    {
+        $this->index = $position;
+        $this->current = $this->tokens[$position];
+        do {
+            $isDecorator = $this->is(TokenType::At);
+            if (!$this->is(TokenType::Indent)) {
+                $this->skipLine();
+            }
+            $this->skipBlock();
+        } while (($isDecorator && !$this->is(TokenType::Dedent)) || ($this->is(TokenType::Name) && in_array($this->current->text, self::CLAUSES, true)));
+    }
+
+    private function skipLine(): void
+    {
+        while (!$this->is(TokenType::EndMarker) && $this->advance()->type !== TokenType::Newline);
+    }
+
+    private function skipBlock(): void
+    {
+        $depth = 0;
+        while ($this->is(TokenType::Indent) || $depth > 0) {
+            $depth += match ($this->advance()->type) {
+                TokenType::Indent => 1,
+                TokenType::Dedent => -1,
+                default => 0,
+            };
+        }
     }
 
     public function next(): Token

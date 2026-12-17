@@ -837,6 +837,12 @@ final class ExpressionParser
         };
     }
 
+    /** Forgets the nesting of an expression that was abandoned halfway. */
+    public function reset(): void
+    {
+        $this->depth = 0;
+    }
+
     private function enter(): void
     {
         if (++$this->depth > self::MAX_DEPTH) {
