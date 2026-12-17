@@ -64,14 +64,6 @@ def segment(node, lines):
     return b"\n".join(selected).decode()
 
 
-def has_fstring(tree):
-    return any(isinstance(item, (ast.JoinedStr, ast.TemplateStr)) for item in ast.walk(tree))
-
-
-def has_match(tree):
-    return any(isinstance(item, ast.Match) for item in ast.walk(tree))
-
-
 def has_normalized_name(code):
     """Whether Python rewrites a name with NFKC, which the library does not do."""
     if code.isascii() or unicodedata.normalize("NFKC", code) == code:

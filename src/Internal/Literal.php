@@ -91,6 +91,16 @@ final class Literal
         );
     }
 
+    /** Literal text of an f-string or t-string, possibly ending some bytes after its token. */
+    public static function text(Token $token, bool $isRaw, int $extraColumns): Constant
+    {
+        $value = $isRaw || !str_contains($token->text, '\\') ? $token->text : self::unescape($token->text, false, $token);
+
+        $endColumn = $token->endColumn + $extraColumns;
+
+        return new Constant(ConstantType::Str, $value, $token->text, null, $token->line, $token->column, $token->endLine, $endColumn);
+    }
+
     private static function unescape(string $body, bool $isBytes, Token $token): string
     {
         $replace = static function (array $match) use ($isBytes, $token): string {

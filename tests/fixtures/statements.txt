@@ -491,3 +491,596 @@ def a():
     pass
   # odd comment
 b
+---
+match x:
+    case a:
+        pass
+---
+match x:
+    case _:
+        pass
+---
+match x:
+    case None:
+        pass
+---
+match x:
+    case True:
+        pass
+---
+match x:
+    case False:
+        pass
+---
+match x:
+    case 1:
+        pass
+---
+match x:
+    case -1:
+        pass
+---
+match x:
+    case +1:
+        pass
+---
+match x:
+    case 1.5:
+        pass
+---
+match x:
+    case 2j:
+        pass
+---
+match x:
+    case -2j:
+        pass
+---
+match x:
+    case 1 + 2j:
+        pass
+---
+match x:
+    case -1 - 2j:
+        pass
+---
+match x:
+    case +1 + 2j:
+        pass
+---
+match x:
+    case 'a':
+        pass
+---
+match x:
+    case 'a' 'b':
+        pass
+---
+match x:
+    case b'a':
+        pass
+---
+match x:
+    case a.b:
+        pass
+---
+match x:
+    case a.b.c:
+        pass
+---
+match x:
+    case (a):
+        pass
+---
+match x:
+    case ((a)):
+        pass
+---
+match x:
+    case ():
+        pass
+---
+match x:
+    case (a,):
+        pass
+---
+match x:
+    case (a, b):
+        pass
+---
+match x:
+    case (a, b,):
+        pass
+---
+match x:
+    case []:
+        pass
+---
+match x:
+    case [a]:
+        pass
+---
+match x:
+    case [a,]:
+        pass
+---
+match x:
+    case [a, *b]:
+        pass
+---
+match x:
+    case [*_, a]:
+        pass
+---
+match x:
+    case (*a,):
+        pass
+---
+match x:
+    case (*a, b):
+        pass
+---
+match x:
+    case a,:
+        pass
+---
+match x:
+    case a, b:
+        pass
+---
+match x:
+    case a, *b,:
+        pass
+---
+match x:
+    case *a, b:
+        pass
+---
+match x:
+    case *_,:
+        pass
+---
+match x:
+    case a | b:
+        pass
+---
+match x:
+    case (a | b) as c:
+        pass
+---
+match x:
+    case 1 | 2 as c:
+        pass
+---
+match x:
+    case a as b:
+        pass
+---
+match x:
+    case (a as b), c:
+        pass
+---
+match x:
+    case {}:
+        pass
+---
+match x:
+    case {'a': b}:
+        pass
+---
+match x:
+    case {'a': b, **c}:
+        pass
+---
+match x:
+    case {**a}:
+        pass
+---
+match x:
+    case {**a,}:
+        pass
+---
+match x:
+    case {'a': 1, a.b: c, -1: d, 1 + 2j: e, None: f, True: g,}:
+        pass
+---
+match x:
+    case {'a' 'b': _}:
+        pass
+---
+match x:
+    case {_.a: b}:
+        pass
+---
+match x:
+    case A():
+        pass
+---
+match x:
+    case A(b):
+        pass
+---
+match x:
+    case A(b, c,):
+        pass
+---
+match x:
+    case A(b=c):
+        pass
+---
+match x:
+    case A(b, c=d, e=1,):
+        pass
+---
+match x:
+    case A.b(c.d, [e], f={}):
+        pass
+---
+match x:
+    case A(_=b):
+        pass
+---
+match x:
+    case A(b as c, d=e as f):
+        pass
+---
+match x:
+    case match:
+        pass
+---
+match x:
+    case case:
+        pass
+---
+match x:
+    case type.a:
+        pass
+---
+match x:
+    case lazy():
+        pass
+---
+match x:
+    case [1, (2 | 3), {'a': [b, *_]}]:
+        pass
+---
+match x:
+    case (1 + 2j):
+        pass
+---
+match x:
+    case [a, b] | (c, d):
+        pass
+---
+match x:
+    case None | False:
+        pass
+---
+match x:
+    case a if b: c
+    case d if (e := f): g
+    case h if i := j:
+        k
+
+l
+---
+match a, b:
+    case c: d
+---
+match a,:
+    case c: d
+---
+match *a, b:
+    case c: d
+---
+match (a, b):
+    case c: d
+---
+match (a):
+    case c: d
+---
+match [a]:
+    case c: d
+---
+match -a:
+    case c: d
+---
+match a := b:
+    case c: d
+---
+match a[b:c]:
+    case c: d
+---
+match {a: b}:
+    case c: d
+---
+match lambda: a:
+    case c: d
+---
+match match:
+    case case:
+        case = match
+---
+match x:  # comment
+    # other
+    case 1:
+        match y:
+            case 2: pass
+    case _: pass
+---
+def a():
+    match b:
+        case c:
+            return d
+    return e
+---
+match[a]: int
+---
+match[a:b]
+---
+match: int
+---
+match = {
+    a:
+    b}
+---
+match (a), b
+---
+match * a
+---
+match - a
+---
+match.a
+---
+match in a
+---
+match not in a
+---
+match is a
+---
+match if a else b
+---
+match, case
+---
+match; a
+---
+if match: case
+---
+if a: match(b)
+---
+f""
+---
+f"a"
+---
+f"{a}"
+---
+f"a{b}c"
+---
+f'a' 'b'
+---
+'a' f'b{c}' 'd' f'e'
+---
+'' f'a'
+---
+f'' 'a'
+---
+f'' ''
+---
+u'a' f'b'
+---
+u'a' f'{b}'
+---
+'a' 'b' f'{c}'
+---
+F'{a}' rf'{b}' fR'\d{c}\{d}'
+---
+f"{{a}}"
+---
+f"{{"
+---
+f"}}{{"
+---
+f"a{{b}}c{d}e{{f"
+---
+f"{{{a}}}"
+---
+f"{a!r}{b!s}{c!a}"
+---
+f"{a:>10}"
+---
+f"{a:}"
+---
+f"{a!r:}"
+---
+f"{a:{b}}"
+---
+f"{a:{b}.{c}}"
+---
+f"{a!r:>{b!s:{c}}}"
+---
+f"{a:x{b}y{c}z}"
+---
+f"{a:{b}{c}}"
+---
+f"{a=}"
+---
+f"{a = }"
+---
+f"{a=!s}"
+---
+f"{a=:>5}"
+---
+f"{a=!r:>5}"
+---
+f"{ a + b = !r:^{c}}"
+---
+f"x{a=}y"
+---
+f"{a:{b=}}"
+---
+f"{a:{b=!s}c}"
+---
+f"{a=:{b=}}"
+---
+f"{a}{b=}{c=}"
+---
+f'a' f'{b=}' 'c'
+---
+f"{a, b}"
+---
+f"{*a, b}"
+---
+f"{yield}"
+---
+f"{yield a}"
+---
+f"{(lambda x: x)}"
+---
+f"{(a := b)}"
+---
+f"{a:=5}"
+---
+f"{a!=b}"
+---
+f"{a == b}"
+---
+f"{a if b else c}"
+---
+f"{ {a: b} }"
+---
+f"{ {a} !r}"
+---
+f"{a[b:c]}"
+---
+f"{a["b"]}"
+---
+f"{f"{f"{a}"}"}"
+---
+f'{a:%Y-%m}'
+---
+f"{a:b}}}"
+---
+f"\n{a}\t"
+---
+f"\N{BULLET}"
+---
+f"a\N{BULLET}b{c}"
+---
+f"{a:\N{BULLET}}"
+---
+f"{a:b\N{BULLET}c}"
+---
+f"{a:{b}\N{BULLET}c}"
+---
+rf"\N{a}"
+---
+rf"{a:\n}"
+---
+f"{a:\n}"
+---
+f"\{a}"
+---
+f"\x41{a}\u00e9"
+---
+f"é{a}ç"
+---
+f"{é = }"
+---
+f"\
+b{a}"
+---
+f"\
+{a}"
+---
+f"""a
+{b}
+c"""
+---
+f"""{
+    a  # b
+}"""
+---
+f"""{
+    a  # b = "
+    = 
+}"""
+---
+f"""{a = # b
+!r}"""
+---
+f"""{"#" + a  # c
+=}"""
+---
+f"{a
+=}"
+---
+f"{
+a!r
+:>{b}}"
+---
+f"""{a:
+{b}}"""
+---
+f'''{
+'''#"''' # 'x
+=}'''
+---
+(f"a"
+ "b"
+ f"{c}")
+---
+a = f"{b}", f"{c}"
+---
+f"{a}".b(f"{c}")[0]
+---
+match a:
+    case f"{b}": c
+---
+print(f'{a:{b}}' % c)
+---
+t""
+---
+t"a"
+---
+t"{a}"
+---
+t"{a!r:>{b}}"
+---
+t"{a = }"
+---
+t"{a=!s}"
+---
+t"{ a }"
+---
+t"{a:{b=}}"
+---
+t"a" t"{b}c"
+---
+tr"\d{a}"
+---
+rt"{a}"
+---
+t"{a, b}"
+---
+t"""{
+  a  # b
+  }"""
+---
+t"""{a = \
+}"""
+---
+t"{a:}"
+---
+t"""{
+  a  # b
+  = }"""
+---
+t"{f"{a=}"}"
+---
+f"{t"{a}"}"
+---
+t"{a}" t"{b}" t""
+---
+t'{a  !r}'
+---
+t'{a  :b}'

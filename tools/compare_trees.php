@@ -3,12 +3,13 @@
 /**
  * Compares the parser with the trees written by one of the oracle_*.py scripts.
  *
- * Usage: php tools/compare_trees.php expression|module build/oracle.jsonl [differences to show]
+ * Usage: php tools/compare_trees.php expression|module|tolerant build/oracle.jsonl [differences to show]
  */
 
 declare(strict_types=1);
 
 use RBorges\PythonParser\Internal\ExpressionParser;
+use RBorges\PythonParser\Node\Module;
 use RBorges\PythonParser\NodeDumper;
 use RBorges\PythonParser\Parser;
 use RBorges\PythonParser\SyntaxError;
@@ -20,6 +21,11 @@ require __DIR__ . '/../vendor/autoload.php';
 $parse = match ($argv[1] ?? '') {
     'expression' => ExpressionParser::parse(...),
     'module' => Parser::parse(...),
+    'tolerant' => static function (string $code): Module {
+        $result = Parser::parseTolerant($code);
+
+        return $result->errors === [] ? $result->module : throw $result->errors[0];
+    },
     default => exit(1),
 };
 $oracle = fopen($argv[2] ?? '', 'r');

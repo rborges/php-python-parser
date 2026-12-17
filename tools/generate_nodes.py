@@ -1,15 +1,15 @@
 """Generates src/Node from CPython's Parser/Python.asdl.
 
 Usage: python tools/generate_nodes.py Python.asdl
-Only the types in GROUPS that the parser already produces are generated. `Constant` and `Module` are written by hand.
+Only the types in GROUPS are generated. `Constant` and `Module` are written by hand.
 """
 import os
 import re
 import sys
 
-GROUPS = ["stmt", "expr", "comprehension", "arguments", "arg", "keyword", "alias", "type_param", "withitem", "excepthandler"]
-ABSTRACT = {"stmt": "Stmt", "expr": "Expr", "type_param": "TypeParam"}
-PENDING = {"FormattedValue", "Interpolation", "JoinedStr", "TemplateStr", "Match"}
+GROUPS = ["stmt", "expr", "comprehension", "arguments", "arg", "keyword", "alias", "type_param", "withitem", "excepthandler",
+          "match_case", "pattern"]
+ABSTRACT = {"stmt": "Stmt", "expr": "Expr", "type_param": "TypeParam", "pattern": "Pattern"}
 # Optional in the ASDL only for trees built by hand: the parser always sets them.
 ALWAYS_SET = {"level", "is_lazy"}
 ENUMS = {
@@ -35,7 +35,7 @@ def php_class(name):
 
 def php_type(asdl):
     base = asdl.rstrip("?*")
-    return {"identifier": "string", "string": "string", "int": "int"}.get(base) or php_class(base)
+    return {"identifier": "string", "string": "string", "int": "int", "constant": "?bool"}.get(base) or php_class(base)
 
 
 def kind_class(kind, group):
@@ -51,7 +51,7 @@ def write(name, body):
 def node_class(name, kind, fields, parent):
     docs, params = [], []
     for asdl, field in fields:
-        base = php_type(asdl)
+        base = "string" if field == "str" else php_type(asdl)
         if asdl.endswith("*"):
             docs.append(f"     * @param list<{'?' if '?' in asdl else ''}{base}> ${field}\n")
             params.append(f"        public array ${field},\n")
@@ -86,7 +86,7 @@ def main():
             write(parent, f"abstract readonly class {parent} extends PositionedNode\n{{\n}}\n")
         for alternative in body.split("|"):
             kind, fields = re.match(r"\s*(\w*)\s*(?:\((.*)\))?", alternative, re.S).groups()
-            if kind not in PENDING and kind != "Constant":
+            if kind != "Constant":
                 fields = [tuple(field.split()) for field in (fields or "").split(",") if field.strip()]
                 node_class(kind_class(kind or group, group), kind or group, fields, parent)
 

@@ -24,6 +24,9 @@ final class TokenStream
         'return' => true, 'try' => true, 'while' => true, 'with' => true, 'yield' => true,
     ];
 
+    /** Keywords that continue a compound statement after one of its blocks. */
+    private const array CLAUSES = ['elif', 'else', 'except', 'finally'];
+
     public Token $current;
 
     /** Last token consumed, except line breaks and indentation; the end of the node being built. */
@@ -34,8 +37,11 @@ final class TokenStream
 
     private int $index = 0;
 
+    /** @var list<string>|null Lines of the decoded source, split only when a `{value=}` or a t-string needs them. */
+    private ?array $lines = null;
+
     /** @param list<Token> $tokens */
-    public function __construct(array $tokens)
+    public function __construct(array $tokens, private readonly string $code)
     {
         $significant = [];
         foreach ($tokens as $token) {
@@ -57,6 +63,42 @@ final class TokenStream
         $this->current = $this->tokens[$this->index] ?? $token;
 
         return $token;
+    }
+
+    public function position(): int
+    {
+        return $this->index;
+    }
+
+    /** Goes back to the start of a statement and past it, with its decorators, its block and clauses such as `else`. */
+    public function skipStatement(int $position): void
+    {
+        $this->index = $position;
+        $this->current = $this->tokens[$position];
+        do {
+            $isDecorator = $this->is(TokenType::At);
+            if (!$this->is(TokenType::Indent)) {
+                $this->skipLine();
+            }
+            $this->skipBlock();
+        } while (($isDecorator && !$this->is(TokenType::Dedent)) || ($this->is(TokenType::Name) && in_array($this->current->text, self::CLAUSES, true)));
+    }
+
+    private function skipLine(): void
+    {
+        while (!$this->is(TokenType::EndMarker) && $this->advance()->type !== TokenType::Newline);
+    }
+
+    private function skipBlock(): void
+    {
+        $depth = 0;
+        while ($this->is(TokenType::Indent) || $depth > 0) {
+            $depth += match ($this->advance()->type) {
+                TokenType::Indent => 1,
+                TokenType::Dedent => -1,
+                default => 0,
+            };
+        }
     }
 
     public function next(): Token
@@ -84,6 +126,17 @@ final class TokenStream
         }
 
         return false;
+    }
+
+    /** Whether the line ends with a `:`, which no simple statement does. */
+    public function lineOpensBlock(): bool
+    {
+        $index = $this->index;
+        while (isset($this->tokens[$index + 1]) && $this->tokens[$index + 1]->type !== TokenType::Newline) {
+            $index++;
+        }
+
+        return $this->tokens[$index]->type === TokenType::Colon;
     }
 
     public function is(TokenType $type): bool
@@ -152,6 +205,20 @@ final class TokenStream
         }
 
         return $this->advance();
+    }
+
+    /** The source from the end of one token to the start of another. */
+    public function sourceBetween(Token $start, Token $end): string
+    {
+        $this->lines ??= explode("\n", SourceDecoder::decode($this->code));
+        if ($start->endLine === $end->line) {
+            return substr($this->lines[$end->line - 1], $start->endColumn, $end->column - $start->endColumn);
+        }
+        $lines = array_slice($this->lines, $start->endLine - 1, $end->line - $start->endLine);
+        $lines[0] = substr($lines[0], $start->endColumn);
+        $lines[] = substr($this->lines[$end->line - 1], 0, $end->column);
+
+        return implode("\n", $lines);
     }
 
     /** @return array{int, int, int, int} From the given token to the last one consumed. */

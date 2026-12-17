@@ -13,6 +13,8 @@ use RBorges\PythonParser\Node\Expr;
 use RBorges\PythonParser\Node\For_;
 use RBorges\PythonParser\Node\FunctionDef;
 use RBorges\PythonParser\Node\If_;
+use RBorges\PythonParser\Node\Match_;
+use RBorges\PythonParser\Node\MatchCase;
 use RBorges\PythonParser\Node\Module;
 use RBorges\PythonParser\Node\Starred;
 use RBorges\PythonParser\Node\Stmt;
@@ -23,6 +25,7 @@ use RBorges\PythonParser\Node\TypeParam;
 use RBorges\PythonParser\Node\While_;
 use RBorges\PythonParser\Node\With;
 use RBorges\PythonParser\Node\WithItem;
+use RBorges\PythonParser\SyntaxError;
 use RBorges\PythonParser\Token;
 use RBorges\PythonParser\TokenType;
 
@@ -37,20 +40,45 @@ final class StatementParser
 
     private readonly SimpleStatementParser $simple;
 
-    public function __construct(private readonly TokenStream $tokens)
+    private readonly PatternParser $patterns;
+
+    /** @var list<SyntaxError> Errors found in tolerant mode. */
+    public array $errors = [];
+
+    public function __construct(private readonly TokenStream $tokens, private readonly bool $isTolerant = false)
     {
         $this->expressions = new ExpressionParser($tokens);
         $this->simple = new SimpleStatementParser($tokens, $this->expressions);
+        $this->patterns = new PatternParser($tokens, $this->expressions);
     }
 
     public function module(): Module
     {
         $body = [];
         while (!$this->tokens->is(TokenType::EndMarker)) {
-            array_push($body, ...$this->statement());
+            array_push($body, ...$this->statementOrError());
         }
 
         return new Module($body);
+    }
+
+    /** @return list<Stmt> In tolerant mode, none when the statement has an error. */
+    private function statementOrError(): array
+    {
+        if (!$this->isTolerant) {
+            return $this->statement();
+        }
+
+        $position = $this->tokens->position();
+        try {
+            return $this->statement();
+        } catch (SyntaxError $error) {
+            $this->errors[] = $error;
+            $this->expressions->reset();
+            $this->tokens->skipStatement($position);
+
+            return [];
+        }
     }
 
     /** @return non-empty-list<Stmt> One compound statement, or the simple statements of one line. */
@@ -67,6 +95,7 @@ final class StatementParser
             'with' => $this->with($start),
             'try' => $this->try($start),
             'async' => $this->async($start),
+            'match' => $this->tokens->lineOpensBlock() ? $this->match($start) : null,
             default => null,
         };
         if ($compound !== null) {
@@ -79,7 +108,7 @@ final class StatementParser
         return $this->simple->statements();
     }
 
-    /** @return non-empty-list<Stmt> */
+    /** @return list<Stmt> Empty only in tolerant mode, when every statement has an error. */
     private function block(): array
     {
         $this->tokens->expect(TokenType::Colon);
@@ -90,9 +119,9 @@ final class StatementParser
             $this->tokens->fail('expected an indented block');
         }
 
-        $body = $this->statement();
+        $body = [];
         while (!$this->tokens->accept(TokenType::Dedent)) {
-            array_push($body, ...$this->statement());
+            array_push($body, ...$this->statementOrError());
         }
 
         return $body;
@@ -312,5 +341,23 @@ final class StatementParser
         }
 
         return new ExceptHandler($type, $name, $this->block(), ...$this->tokens->span($start));
+    }
+
+    private function match(Token $start): Match_
+    {
+        $this->tokens->advance();
+        $subject = $this->expressions->matchSubject();
+        $this->tokens->expect(TokenType::Colon);
+        $this->tokens->expect(TokenType::Newline);
+        $this->tokens->expect(TokenType::Indent);
+        $cases = [];
+        do {
+            $this->tokens->expectKeyword('case');
+            $pattern = $this->patterns->patterns();
+            $guard = $this->tokens->acceptKeyword('if') ? $this->expressions->namedExpression() : null;
+            $cases[] = new MatchCase($pattern, $guard, $this->block());
+        } while (!$this->tokens->accept(TokenType::Dedent));
+
+        return new Match_($subject, $cases, ...$this->tokens->span($start));
     }
 }

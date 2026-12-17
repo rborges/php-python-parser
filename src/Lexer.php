@@ -16,6 +16,8 @@ final class Lexer
 
     private const int MAX_NESTED_FSTRINGS = 150;
 
+    private const int MAX_FIELD_DEPTH = 3;
+
     private const int TAB_SIZE = 8;
 
     private const string TOKEN = '~[ \t\f]*+(?:'
@@ -75,15 +77,63 @@ final class Lexer
     public static function tokenize(string $code): array
     {
         $lexer = new self();
-        $lexer->code = SourceDecoder::decode($code);
-        if ($lexer->code !== '' && !str_ends_with($lexer->code, "\n")) {
-            $lexer->code .= "\n";
-            $lexer->endsWithoutNewline = true;
-        }
-        $lexer->length = strlen($lexer->code);
-        $lexer->run();
+        $lexer->read($code);
 
         return $lexer->tokens;
+    }
+
+    private function read(string $code): void
+    {
+        $this->code = SourceDecoder::decode($code);
+        if ($this->code !== '' && !str_ends_with($this->code, "\n")) {
+            $this->code .= "\n";
+            $this->endsWithoutNewline = true;
+        }
+        $this->length = strlen($this->code);
+        $this->run();
+    }
+
+    /**
+     * The tokens of the complete lines before the first error, with the open blocks closed, and the error.
+     *
+     * @internal
+     *
+     * @return array{list<Token>, ?SyntaxError}
+     */
+    public static function tokenizeTolerant(string $code): array
+    {
+        $lexer = new self();
+        try {
+            $lexer->read($code);
+
+            return [$lexer->tokens, null];
+        } catch (SyntaxError $error) {
+            return [$lexer->completeLines($error), $error];
+        }
+    }
+
+    /** @return list<Token> */
+    private function completeLines(SyntaxError $error): array
+    {
+        $size = $depth = 0;
+        foreach ($this->tokens as $index => $token) {
+            $depth += match ($token->type) {
+                TokenType::Indent => 1,
+                TokenType::Dedent => -1,
+                default => 0,
+            };
+            if (in_array($token->type, [TokenType::Newline, TokenType::Indent, TokenType::Dedent], true)) {
+                $size = $index + 1;
+            }
+        }
+        $tokens = array_slice($this->tokens, 0, $size);
+        $position = [$error->pythonLine, $error->pythonColumn, $error->pythonLine, $error->pythonColumn];
+        while ($depth-- > 0) {
+            $tokens[] = new Token(TokenType::Dedent, '', ...$position);
+        }
+        $tokens[] = new Token(TokenType::EndMarker, '', ...$position);
+
+        return $tokens;
     }
 
     private function run(): void
@@ -224,7 +274,7 @@ final class Lexer
         $quoteSize = strlen($state->quotes);
 
         if (($code[$start] ?? '') === '{' && ($code[$start + 1] ?? '') !== '{') {
-            $state->enterField();
+            $this->enterField($state);
 
             return true;
         }
@@ -266,7 +316,7 @@ final class Lexer
                 return false;
             } elseif ($character === '{') {
                 $this->addFStringText($state, $start, $position);
-                $state->enterField();
+                $this->enterField($state);
 
                 return true;
             } elseif ($character === '}') {
@@ -285,6 +335,14 @@ final class Lexer
             } else {
                 $position++;
             }
+        }
+    }
+
+    private function enterField(FStringState $state): void
+    {
+        $state->enterField();
+        if ($state->fieldDepth >= self::MAX_FIELD_DEPTH) {
+            $this->fail('f-string: expressions nested too deeply');
         }
     }
 

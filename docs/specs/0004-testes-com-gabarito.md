@@ -36,8 +36,8 @@ desenvolvimento e no CI, nunca na instalação de quem usa a lib.
 
 ## Critérios de aceite
 
-- [ ] Um comando local e o CI executam a mesma comparação.
-- [ ] Alterar de propósito um campo ou uma posição faz a comparação falhar.
-- [ ] O CI roda em PHP 8.3, 8.4 e 8.5 no Linux, e em PHP 8.3 no Windows.
-- [ ] Cobertura de linhas de `src/` de pelo menos 90%.
+- [x] Um comando local e o CI executam a mesma comparação (`tools/compare_stdlib.sh`).
+- [x] Alterar de propósito um campo ou uma posição faz a comparação falhar.
+- [x] O CI roda em PHP 8.3, 8.4 e 8.5 no Linux, e em PHP 8.3 no Windows.
+- [x] Cobertura de linhas de `src/` de pelo menos 90%.
 - [ ] Cada defeito corrigido deixa uma fixture que falhava antes.

@@ -92,7 +92,7 @@ final class ExpressionParser
      */
     public static function parse(string $code): Expr
     {
-        $tokens = new TokenStream(Lexer::tokenize($code));
+        $tokens = new TokenStream(Lexer::tokenize($code), $code);
         $parser = new self($tokens);
         $expression = $parser->tupleOf($parser->expression(...));
         $tokens->accept(TokenType::Newline);
@@ -187,6 +187,18 @@ final class ExpressionParser
         return $expression;
     }
 
+    /** `subject_expr`: what a `match` looks at, possibly a tuple without parentheses. */
+    public function matchSubject(): Expr
+    {
+        $start = $this->tokens->current;
+        $subject = $this->starNamedExpression();
+        if ($this->tokens->is(TokenType::Comma)) {
+            return $this->tupleFrom($start, $subject, $this->starNamedExpression(...));
+        }
+
+        return $subject instanceof Starred ? $this->tokens->fail('cannot use starred expression here', $start) : $subject;
+    }
+
     private function startsAssignmentExpression(): bool
     {
         return $this->tokens->isIdentifier() && $this->tokens->next()->type === TokenType::ColonEqual;
@@ -197,7 +209,13 @@ final class ExpressionParser
         return $this->tokens->is(TokenType::Star) ? $this->starred($this->bitwiseOr(...)) : $this->namedExpression();
     }
 
-    public function yieldExpression(): Expr
+    /** `annotated_rhs`: what an assignment or a replacement field takes as value. */
+    public function yieldOrStarExpressions(): Expr
+    {
+        return $this->tokens->isKeyword('yield') ? $this->yieldExpression() : $this->starExpressions();
+    }
+
+    private function yieldExpression(): Expr
     {
         $start = $this->tokens->current;
         $this->tokens->expectKeyword('yield');
@@ -483,6 +501,8 @@ final class ExpressionParser
             case TokenType::Number:
                 return Literal::number($this->tokens->advance());
             case TokenType::String:
+            case TokenType::FStringStart:
+            case TokenType::TStringStart:
                 return $this->strings();
             case TokenType::Ellipsis:
                 $this->tokens->advance();
@@ -499,14 +519,10 @@ final class ExpressionParser
         }
     }
 
-    private function strings(): Expr
+    public function strings(): Expr
     {
-        $strings = [$this->tokens->expect(TokenType::String)];
-        while ($this->tokens->is(TokenType::String)) {
-            $strings[] = $this->tokens->advance();
-        }
-
-        return Literal::string($strings);
+        // Kept in a property, it would form a cycle that holds the tokens in memory after the parsing.
+        return (new StringParser($this->tokens, $this))->strings();
     }
 
     /** A tuple, a generator or an expression in parentheses. */
@@ -817,6 +833,12 @@ final class ExpressionParser
                 || in_array($this->tokens->current->text, ['None', 'True', 'False', 'not', 'lambda', 'await'], true),
             default => false,
         };
+    }
+
+    /** Forgets the nesting of an expression that was abandoned halfway. */
+    public function reset(): void
+    {
+        $this->depth = 0;
     }
 
     private function enter(): void

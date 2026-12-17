@@ -2,7 +2,7 @@
 
 Usage: python oracle_expressions.py OUTPUT ROOT [ROOT...]
 Line: {"code", "tree"}. Each expression goes in parentheses, so that it can span lines.
-Left out, and counted: f-strings and t-strings (not parsed yet) and names that Python rewrites with NFKC.
+Left out, and counted: names that Python rewrites with NFKC.
 """
 import ast
 import json
@@ -12,7 +12,7 @@ import tokenize
 import warnings
 
 from oracle_tokens import files
-from oracle_trees import dump, has_fstring, has_normalized_name, segment
+from oracle_trees import dump, has_normalized_name, segment
 
 
 def outermost(tree):
@@ -28,7 +28,7 @@ def outermost(tree):
 def main():
     warnings.simplefilter("ignore")
     sys.setrecursionlimit(10000)
-    seen, strings, normalized = set(), 0, 0
+    seen, normalized = set(), 0
     with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as out:
         for root in sys.argv[2:]:
             for path in files(root):
@@ -48,14 +48,11 @@ def main():
                         expression = ast.parse(code, mode="eval").body
                     except SyntaxError:
                         continue
-                    if has_fstring(expression):
-                        strings += 1
-                        continue
                     if has_normalized_name(code):
                         normalized += 1
                         continue
                     out.write(json.dumps({"code": code, "tree": dump(expression, code.encode().split(b"\n"))}) + "\n")
-    print(f"{len(seen)} distinct expressions; left out: {strings} with f-strings, {normalized} with NFKC names")
+    print(f"{len(seen)} distinct expressions; left out: {normalized} with NFKC names")
     return 0 if seen else 1
 
 

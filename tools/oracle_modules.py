@@ -16,9 +16,9 @@ import warnings
 
 from oracle_statements import POOL, leading_tokens
 from oracle_tokens import files
-from oracle_trees import dump, has_fstring, has_match, has_normalized_name, segment
+from oracle_trees import dump, has_normalized_name, segment
 
-WORDS = POOL + "def class if elif else: while with try: except except* finally: case async f(x) x: \n \n\x20\x20\x20\x20".split(" ")
+WORDS = POOL + "def class if elif else: while with try: except except* finally: case match as | _ async f(x) x: \n \n\x20\x20\x20\x20".split(" ")
 ENCODINGS = {"utf-8", "utf-8-sig", "iso-8859-1"}
 
 
@@ -51,31 +51,25 @@ def mutate(code, rng):
     return code
 
 
-def has_fstring_token(code):
-    return any(t.type in (tokenize.FSTRING_START, tokenize.TSTRING_START) for t in leading_tokens(code))
-
-
 def main():
     warnings.simplefilter("ignore")
     sys.setrecursionlimit(20000)
     mutations, rng = int(sys.argv[2]), random.Random(2)
     seen = set()
-    counts = {"valid": 0, "invalid": 0, "with f-strings": 0, "with match": 0, "with NFKC names": 0, "unsupported": 0}
+    counts = {"valid": 0, "invalid": 0, "with NFKC names": 0, "unsupported": 0}
 
     with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as out:
 
         def add(raw, text, origin):
             try:
                 tree = ast.parse(raw)
-            except (SyntaxError, ValueError):
-                if has_fstring_token(text):
-                    counts["with f-strings"] += 1
+            except (SyntaxError, ValueError) as error:
+                if "unknown Unicode character name" in str(error):
                     return
                 counts["invalid"] += 1
                 out.write(json.dumps(origin | {"tree": None}) + "\n")
                 return
-            reason = "with f-strings" if has_fstring(tree) else "with match" if has_match(tree) else None
-            reason = reason or ("with NFKC names" if has_normalized_name(text) else None)
+            reason = "with NFKC names" if has_normalized_name(text) else None
             counts[reason or "valid"] += 1
             if reason is None:
                 out.write(json.dumps(origin | {"tree": dump(tree, text.encode("utf-8", "surrogatepass").split(b"\n"))}) + "\n")

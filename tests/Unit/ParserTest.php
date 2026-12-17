@@ -56,6 +56,14 @@ final class ParserTest extends TestCase
         }
     }
 
+    public function testNothingButTheTreeStaysInMemory(): void
+    {
+        gc_collect_cycles();
+        Parser::parse("def a(b):\n    return f'{b}' 'c'\n");
+
+        self::assertSame(0, gc_collect_cycles());
+    }
+
     public function testEveryFixtureHasAnExpectedResult(): void
     {
         self::assertSame(self::snippets('statements.txt'), array_column([...self::statements()], 0));
