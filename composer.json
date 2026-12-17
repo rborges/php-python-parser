@@ -1,0 +1,40 @@
+{
+    "name": "rborges/python-parser",
+    "description": "Python 3 parser written in PHP: tokens and the same AST as Python's ast module, without Python installed.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "python",
+        "parser",
+        "lexer",
+        "ast",
+        "static analysis"
+    ],
+    "require": {
+        "php": "^8.3"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "RBorges\\PythonParser\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "RBorges\\PythonParser\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse"
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.3.0"
+        }
+    }
+}
