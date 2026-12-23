@@ -6,6 +6,8 @@ public API.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 
 - `Parser::parse`: the tree of a Python 3.15 file, with the nodes, fields and positions of Python's `ast` module.
@@ -13,3 +15,6 @@ public API.
 - `Lexer::tokenize`: the tokens, with comments.
 - `NodeVisitor` and `NodeTraverser`: walk a tree, with the option to skip the children of a node.
 - `NodeDumper`: a tree as JSON.
+
+[Unreleased]: https://github.com/rborges/php-python-parser/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/rborges/php-python-parser/releases/tag/v0.1.0
