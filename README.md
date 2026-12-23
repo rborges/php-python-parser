@@ -8,7 +8,7 @@ module. Python does not need to be installed, and the code is never run.
 ## Installation
 
 ```
-composer require rborges/python-parser
+composer require rodrigoborges/python-parser
 ```
 
 Needs PHP 8.3 or later. There are no other dependencies.

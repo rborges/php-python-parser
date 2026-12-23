@@ -1,5 +1,5 @@
 {
-    "name": "rborges/python-parser",
+    "name": "rodrigoborges/python-parser",
     "description": "Python 3 parser written in PHP: tokens and the same AST as Python's ast module, without Python installed.",
     "type": "library",
     "license": "MIT",

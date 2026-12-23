@@ -12,7 +12,7 @@ installation. The first consumer is Flow Engine, which today reads Python line b
 
 | Topic | Decision | Reason |
 |---|---|---|
-| Package | `rborges/python-parser` | Same user as on GitHub; decided by Rodrigo on 2026-12-17. Free on Packagist on that date |
+| Package | `rodrigoborges/python-parser` | The `rborges` vendor belongs to someone else on Packagist; decided by Rodrigo on 2026-12-23 |
 | Namespace | `RBorges\PythonParser` | Avoids collisions with `PythonParser` classes of consumers |
 | PHP | `^8.3`, with no extension beyond the default ones and no runtime dependency | Same minimum as Flow Engine |
 | Syntax | Python 3.15 grammar | Current stable version; it also reads older Python 3 code |

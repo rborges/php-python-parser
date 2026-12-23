@@ -5,7 +5,7 @@
 
 ## Goal
 
-Allow `composer require rborges/python-parser`, with traceable versions.
+Allow `composer require rodrigoborges/python-parser`, with traceable versions.
 
 ## What goes in the repository
 
